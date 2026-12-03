@@ -8,12 +8,16 @@ using MiBilletera.Services;
 namespace MiBilletera.ViewModels;
 
 /// <summary>
-/// Pestaña "Apartados": lista de metas de ahorro con su progreso, totales y acciones
-/// (abonar, retirar, editar y eliminar).
+/// Pestaña "Apartados": los sobres (metas de ahorro) con su progreso, totales y acciones
+/// (abonar, retirar y, desde "más opciones", editar o eliminar).
 /// </summary>
 public partial class ApartadosViewModel : BaseViewModel
 {
     private const string ErrorAlCargar = "No se pudieron cargar los apartados";
+
+    // Opciones de la hoja "Más opciones" de cada sobre.
+    private const string OpcionEditar = "Editar";
+    private const string OpcionEliminar = "Eliminar apartado";
 
     private readonly IDatabaseService _db;
     private readonly INavigationService _navegacion;
@@ -47,7 +51,7 @@ public partial class ApartadosViewModel : BaseViewModel
     [ObservableProperty]
     public partial decimal TotalEnApartados { get; set; }
 
-    /// <summary>Por ejemplo "3 apartados · 1 meta alcanzada".</summary>
+    /// <summary>Línea de contexto bajo el título, por ejemplo "4 sobres, 1 meta cumplida".</summary>
     [ObservableProperty]
     public partial string ResumenLista { get; set; }
 
@@ -84,8 +88,8 @@ public partial class ApartadosViewModel : BaseViewModel
     }
 
     /// <summary>
-    /// Si los apartados son los mismos (mismo orden), solo reemplaza las tarjetas que cambiaron;
-    /// así la lista no regresa al inicio cada vez que abonas o retiras.
+    /// Si los apartados son los mismos (mismo orden), actualiza cada sobre en su lugar:
+    /// la lista no regresa al inicio y la barra anima el abono o el retiro.
     /// </summary>
     private void SincronizarLista(List<Apartado> apartados)
     {
@@ -101,20 +105,20 @@ public partial class ApartadosViewModel : BaseViewModel
         }
 
         for (var i = 0; i < apartados.Count; i++)
-        {
-            if (!Apartados[i].TieneLosMismosDatos(apartados[i]))
-                Apartados[i] = new ApartadoItemViewModel(apartados[i]);
-        }
+            Apartados[i].Actualizar(apartados[i]);
     }
 
     private static string CrearResumen(List<Apartado> apartados)
     {
         var total = apartados.Count;
-        var texto = total == 1 ? "1 apartado" : $"{total} apartados";
+        if (total == 0)
+            return "Separa dinero para lo que viene";
 
-        var alcanzadas = apartados.Count(a => a.MetaAlcanzada);
-        if (alcanzadas > 0)
-            texto += alcanzadas == 1 ? " · 1 meta alcanzada" : $" · {alcanzadas} metas alcanzadas";
+        var texto = total == 1 ? "1 sobre" : $"{total} sobres";
+
+        var cumplidas = apartados.Count(a => a.MetaAlcanzada);
+        if (cumplidas > 0)
+            texto += cumplidas == 1 ? ", 1 meta cumplida" : $", {cumplidas} metas cumplidas";
 
         return texto;
     }
@@ -124,12 +128,27 @@ public partial class ApartadosViewModel : BaseViewModel
     [RelayCommand]
     private Task NuevoApartadoAsync() => _navegacion.IrAAsync(Rutas.NuevoApartado);
 
+    /// <summary>Botón "más opciones" del sobre: hoja de acciones con Editar y Eliminar apartado.</summary>
     [RelayCommand]
-    private Task EditarAsync(ApartadoItemViewModel? item)
+    private async Task MasOpcionesAsync(ApartadoItemViewModel? item)
     {
-        if (item is null)
-            return Task.CompletedTask;
+        if (item is null || EstaOcupado)
+            return;
 
+        var opcion = await Dialogos.ElegirOpcionAsync(item.Nombre, OpcionEliminar, OpcionEditar);
+        switch (opcion)
+        {
+            case OpcionEditar:
+                await EditarAsync(item);
+                break;
+            case OpcionEliminar:
+                await EliminarAsync(item);
+                break;
+        }
+    }
+
+    private Task EditarAsync(ApartadoItemViewModel item)
+    {
         // El formulario recibe el Id y se abre en modo edición.
         return _navegacion.IrAAsync(Rutas.NuevoApartado, new Dictionary<string, object>
         {
@@ -161,6 +180,7 @@ public partial class ApartadosViewModel : BaseViewModel
         if (monto is null)
             return;
 
+        var yaEstabaCumplida = item.MetaAlcanzada;
         Apartado? actualizado = null;
         var ok = await EjecutarAsync(async () =>
         {
@@ -175,11 +195,12 @@ public partial class ApartadosViewModel : BaseViewModel
             return;
         }
 
-        if (!item.MetaAlcanzada && actualizado?.MetaAlcanzada == true)
+        // "item" ya muestra los datos nuevos, por eso se compara con el estado previo guardado aquí.
+        if (!yaEstabaCumplida && actualizado?.MetaAlcanzada == true)
         {
             await Dialogos.MostrarAlertaAsync(
-                "🎉 ¡Meta alcanzada!",
-                $"Completaste tu apartado «{actualizado.Nombre}». ¡Felicidades!");
+                "Meta cumplida",
+                $"Juntaste {Dinero.Formatear(actualizado.Meta)} en «{actualizado.Nombre}». Ese dinero sigue apartado hasta que lo retires.");
         }
     }
 
@@ -215,12 +236,8 @@ public partial class ApartadosViewModel : BaseViewModel
             await RecargarSinAvisoAsync();
     }
 
-    [RelayCommand]
-    private async Task EliminarAsync(ApartadoItemViewModel? item)
+    private async Task EliminarAsync(ApartadoItemViewModel item)
     {
-        if (item is null || EstaOcupado)
-            return;
-
         var mensaje = item.TieneSaldo
             ? $"Se eliminará «{item.Nombre}» y su historial. Los {Dinero.Formatear(item.Saldo)} que tiene regresarán a tu saldo disponible."
             : $"Se eliminará «{item.Nombre}». Está vacío, así que tu saldo disponible no cambia.";

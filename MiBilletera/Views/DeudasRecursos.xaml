@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Estilos propios del área Deudas (lista de pagarés, nueva deuda y abono).
+     Cada página lo incluye con <ResourceDictionary Source="DeudasRecursos.xaml" />.
+     Se apoyan en el sistema de diseño de Styles.xaml; aquí solo va lo que es del pagaré. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Carmín translúcido: la parte de la barra que se pagaría con el abono que se está escribiendo -->
+    <Color x:Key="DeudaProyeccion">#669D174D</Color>
+    <Color x:Key="DeudaProyeccionDark">#80F48FB1</Color>
+
+    <!-- Tinta de la perforación del pagaré -->
+    <Color x:Key="PerforacionPagare">#AEB8B4</Color>
+    <Color x:Key="PerforacionPagareDark">#4A5652</Color>
+
+    <!-- ===== Botones ===== -->
+
+    <!-- Segmento con objetivo táctil de 44 px -->
+    <Style x:Key="SegmentoDeudas" TargetType="Button" BasedOn="{StaticResource BotonSegmento}">
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <!-- "Registrar deuda" en el encabezado: tinta, compacto pero de 44 px (el ícono "+" va en la página) -->
+    <Style x:Key="BotonRegistrarDeuda" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Padding" Value="14,0,16,0" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="ContentLayout" Value="Left,6" />
+    </Style>
+
+    <!-- "Abonar" dentro del pagaré: relleno carmín -->
+    <Style x:Key="BotonAbonarPagare" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <!-- Más opciones del pagaré: solo ícono (fuente Phosphor), sin fondo, área táctil de 44 px -->
+    <Style x:Key="BotonMasPagare" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+        <Setter Property="FontFamily" Value="Iconos" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="44" />
+    </Style>
+
+    <!-- "Pagar todo ($X)" en el abono: botón chico discreto, de 44 px -->
+    <Style x:Key="BotonPagarTodo" TargetType="Button" BasedOn="{StaticResource BotonChicoSuave}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <!-- Botón final de los formularios de deuda: grande y carmín -->
+    <Style x:Key="BotonPrincipalDeuda" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+        <Setter Property="HeightRequest" Value="56" />
+    </Style>
+
+    <!-- ===== Pagaré ===== -->
+
+    <!-- Talón del pagaré. La perforación es su borde punteado: los márgenes negativos sacan los bordes
+         de arriba, izquierda y abajo fuera de la tarjeta (que los recorta) y solo queda visible el
+         borde derecho, de alto completo. Así no hace falta estirar una línea. -->
+    <Style x:Key="TalonPagare" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PerforacionPagare}, Dark={StaticResource PerforacionPagareDark}}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeDashArray" Value="3,3" />
+        <Setter Property="StrokeShape" Value="Rectangle" />
+        <Setter Property="Margin" Value="-4,-4,0,-4" />
+        <Setter Property="Padding" Value="8,20,4,20" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <!-- Día de la fecha límite en el talón -->
+    <Style x:Key="PagareDia" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <!-- Mes corto ("dic") o "Sin fecha" en el talón -->
+    <Style x:Key="PagareMes" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Muesca: medio círculo del color del papel en cada extremo de la perforación
+         (la tarjeta recorta la mitad que queda afuera). Va en la columna del cuerpo. -->
+    <Style x:Key="PagareMuesca" TargetType="Ellipse">
+        <Setter Property="WidthRequest" Value="18" />
+        <Setter Property="HeightRequest" Value="18" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="TranslationX" Value="-9" />
+        <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource Fondo}, Dark={StaticResource FondoDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <!-- Insignia de vencimiento: texto y glifo -->
+    <Style x:Key="InsigniaTexto" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <Style x:Key="InsigniaIcono" TargetType="Label" BasedOn="{StaticResource Icono}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Sello "PAGADO": doble filete, como un sello de goma -->
+    <Style x:Key="SelloPagado" TargetType="Border" BasedOn="{StaticResource Sello}">
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="Rotation" Value="-10" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <Style x:Key="SelloPagadoInterior" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 3" />
+        <Setter Property="Padding" Value="12,3" />
+    </Style>
+
+    <Style x:Key="SelloPagadoTexto" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeBold" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="CharacterSpacing" Value="3" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+    </Style>
+
+    <!-- ===== Pagaré en blanco (estados vacíos) ===== -->
+
+    <Style x:Key="PagareEnBlanco" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PerforacionPagare}, Dark={StaticResource PerforacionPagareDark}}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeDashArray" Value="4,4" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="260" />
+        <Setter Property="HeightRequest" Value="96" />
+    </Style>
+
+    <Style x:Key="RenglonEnBlanco" TargetType="BoxView">
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <Style x:Key="SelloEnBlanco" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 5" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Rotation" Value="-10" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,0,22,0" />
+    </Style>
+
+    <Style x:Key="SelloEnBlancoTexto" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CharacterSpacing" Value="2" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
+    </Style>
+
+    <!-- ===== Formularios ===== -->
+
+    <!-- Campo del monto protagonista: más alto que un campo normal -->
+    <Style x:Key="CampoMontoDeuda" TargetType="Border" BasedOn="{StaticResource CampoFormulario}">
+        <Setter Property="Padding" Value="18,8" />
+    </Style>
+
+    <!-- Entrada del monto protagonista: numerales de billete a 46 -->
+    <Style x:Key="EntradaMontoDeuda" TargetType="Entry" BasedOn="{StaticResource EntradaMonto}">
+        <Setter Property="FontSize" Value="46" />
+        <Setter Property="MinimumHeightRequest" Value="64" />
+    </Style>
+
+    <!-- Entrada de un monto secundario ("Pagado hasta ahora") -->
+    <Style x:Key="EntradaMontoChica" TargetType="Entry" BasedOn="{StaticResource EntradaMonto}">
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+
+    <!-- Signo "$" junto al monto protagonista -->
+    <Style x:Key="SignoMontoDeuda" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Signo "$" junto a un monto secundario -->
+    <Style x:Key="SignoMontoChico" TargetType="Label" BasedOn="{StaticResource SignoMontoDeuda}">
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+
+    <!-- Texto de ayuda bajo un campo -->
+    <Style x:Key="AyudaCampoDeuda" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Glifo pequeño al inicio de una línea de ayuda o de un campo -->
+    <Style x:Key="IconoAyudaDeuda" TargetType="Label" BasedOn="{StaticResource IconoChico}">
+        <Setter Property="VerticalOptions" Value="Start" />
+        <Setter Property="Margin" Value="0,1,0,0" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Interruptor de la fecha límite: carmín al activarse -->
+    <Style x:Key="InterruptorDeuda" TargetType="Switch">
+        <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+        <Setter Property="ThumbColor" Value="{StaticResource White}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+</ResourceDictionary>

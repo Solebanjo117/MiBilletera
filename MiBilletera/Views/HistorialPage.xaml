@@ -1,37 +1,31 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Historial de movimientos con filtro, total y borrado. -->
+<!-- Historial: filtro, total del filtro y lista agrupada por día. Las filas van directo sobre el papel,
+     separadas por líneas finas; al tocar una se abren sus opciones (eliminar). -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:MiBilletera.ViewModels"
-             xmlns:models="clr-namespace:MiBilletera.Models"
+             xmlns:helpers="clr-namespace:MiBilletera.Helpers"
              x:Class="MiBilletera.Views.HistorialPage"
              x:DataType="vm:HistorialViewModel"
+             Shell.NavBarIsVisible="False"
              Title="Movimientos">
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <!-- Recursos propios de las pantallas de movimientos (convertidor de fecha y estilos de fila).
-                 Los convertidores globales están en App.xaml. -->
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="MovimientosRecursos.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Botón del filtro segmentado; el seleccionado se colorea con DataTrigger. -->
-            <Style x:Key="BotonFiltroMovimientos" TargetType="Button">
-                <Setter Property="FontFamily" Value="OpenSansSemibold" />
-                <Setter Property="FontSize" Value="14" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="HeightRequest" Value="40" />
-                <Setter Property="MinimumHeightRequest" Value="40" />
-                <Setter Property="Padding" Value="4,0" />
-                <Setter Property="BorderWidth" Value="0" />
-                <Setter Property="BackgroundColor" Value="Transparent" />
-                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoSecundario}, Dark={StaticResource TextoSecundarioDark}}" />
+            <!-- Activo del control segmentado: el DataTrigger de cada botón aplica estos colores
+                 (un Trigger gana sobre los Setter del Style). -->
+            <Style x:Key="SegmentoFiltro" TargetType="Button" BasedOn="{StaticResource BotonSegmento}">
+                <Setter Property="MinimumHeightRequest" Value="44" />
+                <Setter Property="HeightRequest" Value="44" />
             </Style>
 
-            <!-- Total del filtro: rojo por defecto y verde cuando TotalEsPositivo.
-                 Con AppThemeBinding el color sigue al modo claro/oscuro sin recargar. -->
+            <!-- Total del filtro: rojo por defecto y verde cuando TotalEsPositivo. -->
             <Style x:Key="TotalMovimientos" TargetType="Label" BasedOn="{StaticResource MontoMediano}">
+                <Setter Property="VerticalOptions" Value="Center" />
                 <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
                 <Style.Triggers>
                     <DataTrigger TargetType="Label" Binding="{Binding TotalEsPositivo, x:DataType=vm:HistorialViewModel}" Value="True">
@@ -42,184 +36,208 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- Fila 0: filtro y botón Nuevo · Fila 1: total · Fila 2: lista o estado vacío -->
-    <Grid MaximumWidthRequest="760"
-          HorizontalOptions="Fill"
-          Padding="16,12,16,0"
-          RowDefinitions="Auto,Auto,*"
-          RowSpacing="14">
+    <!-- Fila 0: encabezado, filtro y total (fijos). Fila 1: lista o estado vacío. -->
+    <Grid RowDefinitions="Auto,*">
 
-        <!-- ===== Filtro Todos / Ingresos / Gastos + Nuevo ===== -->
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-            <Border Style="{StaticResource CampoFormulario}" Padding="4">
+        <VerticalStackLayout MaximumWidthRequest="760"
+                             HorizontalOptions="Fill"
+                             Padding="20,28,20,0"
+                             Spacing="18">
+
+            <!-- ===== Encabezado ===== -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Movimientos"
+                           Style="{StaticResource TituloPagina}"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{Binding ConteoTexto}"
+                           Style="{StaticResource TextoSecundario}"
+                           FontSize="15"
+                           LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="Registrar"
+                        Style="{StaticResource BotonChico}"
+                        HeightRequest="44"
+                        MinimumHeightRequest="44"
+                        Padding="14,0,16,0"
+                        ContentLayout="Left,6"
+                        VerticalOptions="Center"
+                        Command="{Binding NuevoMovimientoCommand}"
+                        SemanticProperties.Hint="Registra un movimiento nuevo">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Iconos"
+                                         Glyph="{x:Static helpers:Iconos.Agregar}"
+                                         Size="16"
+                                         Color="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+
+            <!-- ===== Filtro Todos | Ingresos | Gastos ===== -->
+            <Border Style="{StaticResource Segmentos}">
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
                     <Button Text="Todos"
-                            Style="{StaticResource BotonFiltroMovimientos}"
+                            Style="{StaticResource SegmentoFiltro}"
                             Command="{Binding MostrarTodosCommand}">
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding FiltroEsTodos}" Value="True">
-                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
-                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource TarjetaBordeDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
                     <Button Grid.Column="1"
                             Text="Ingresos"
-                            Style="{StaticResource BotonFiltroMovimientos}"
+                            Style="{StaticResource SegmentoFiltro}"
                             Command="{Binding MostrarIngresosCommand}">
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding FiltroEsIngresos}" Value="True">
-                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
-                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource TarjetaBordeDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
                     <Button Grid.Column="2"
                             Text="Gastos"
-                            Style="{StaticResource BotonFiltroMovimientos}"
+                            Style="{StaticResource SegmentoFiltro}"
                             Command="{Binding MostrarGastosCommand}">
                         <Button.Triggers>
                             <DataTrigger TargetType="Button" Binding="{Binding FiltroEsGastos}" Value="True">
-                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
-                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource TarjetaBordeDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
                 </Grid>
             </Border>
 
-            <Button Grid.Column="1"
-                    Text="+ Nuevo"
-                    Style="{StaticResource BotonChico}"
-                    HeightRequest="50"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
-                    TextColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}"
-                    Command="{Binding NuevoMovimientoCommand}"
-                    SemanticProperties.Description="Agregar un movimiento nuevo"
-                    ToolTipProperties.Text="Agregar un movimiento" />
-        </Grid>
-
-        <!-- ===== Total del filtro ===== -->
-        <Border Grid.Row="1"
-                Style="{StaticResource Tarjeta}"
-                IsVisible="{Binding HayMovimientos}">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="{Binding TituloTotal}" Style="{StaticResource TextoSecundario}" />
-                    <Label Text="{Binding TotalTexto}"
-                           Style="{StaticResource TotalMovimientos}" />
-                    <Label Text="{Binding DetalleTotal}"
-                           Style="{StaticResource TextoSecundario}"
-                           IsVisible="{Binding DetalleTotal, Converter={StaticResource TextoNoVacio}}" />
-                </VerticalStackLayout>
-                <Label Grid.Column="1"
-                       Text="{Binding ConteoTexto}"
+            <!-- ===== Total del filtro ===== -->
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12"
+                  IsVisible="{Binding HayMovimientos}">
+                <Label Text="{Binding TituloTotal}"
                        Style="{StaticResource TextoSecundario}"
-                       VerticalOptions="Start" />
+                       FontSize="15"
+                       VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="1"
+                       Text="{Binding TotalTexto}"
+                       Style="{StaticResource TotalMovimientos}" />
             </Grid>
-        </Border>
+        </VerticalStackLayout>
 
-        <!-- ===== Lista ===== -->
-        <RefreshView Grid.Row="2"
+        <!-- ===== Lista agrupada por día ===== -->
+        <RefreshView Grid.Row="1"
                      IsRefreshing="{Binding EstaRefrescando}"
                      Command="{Binding RefrescarCommand}"
                      IsVisible="{Binding HayMovimientos}">
-            <CollectionView ItemsSource="{Binding Movimientos}" SelectionMode="None">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
-                </CollectionView.ItemsLayout>
+            <CollectionView ItemsSource="{Binding Grupos}"
+                            IsGrouped="True"
+                            SelectionMode="None">
 
-                <!-- Espacio al final para que la última fila no quede pegada al borde.
-                     ContentView vacío y no BoxView: Styles.xaml da a todo BoxView un fondo gris/negro
-                     con un estilo implícito, y se vería como una barra. -->
-                <CollectionView.Footer>
-                    <ContentView HeightRequest="16" />
-                </CollectionView.Footer>
+                <!-- Encabezado de cada día: "Hoy", "Ayer", "Lunes 30 de noviembre" -->
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate x:DataType="vm:GrupoMovimientosDia">
+                        <Grid MaximumWidthRequest="760"
+                              HorizontalOptions="Fill"
+                              Padding="20,22,20,2">
+                            <Label Text="{Binding Titulo}"
+                                   Style="{StaticResource Etiqueta}"
+                                   SemanticProperties.HeadingLevel="Level2" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
 
+                <!-- Fila: ícono, categoría (+ insignia "Deuda") y nota, monto con signo -->
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Transaccion">
-                        <Border Style="{StaticResource Tarjeta}" Padding="12">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-                                <!-- Ícono de la categoría (fondo verde o rojo suave según EsIngreso) -->
-                                <Border Style="{StaticResource IconoMovimiento}">
-                                    <Label Text="{Binding Icono}"
-                                           FontSize="20"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
+                    <DataTemplate x:DataType="vm:FilaMovimiento">
+                        <Grid MaximumWidthRequest="760"
+                              HorizontalOptions="Fill"
+                              Padding="20,0"
+                              RowDefinitions="Auto,Auto">
+                            <BoxView Style="{StaticResource SeparadorFila}"
+                                     Margin="56,0,0,0"
+                                     IsVisible="{Binding MostrarSeparador}" />
+
+                            <Grid Grid.Row="1"
+                                  ColumnDefinitions="44,*,Auto"
+                                  ColumnSpacing="12"
+                                  Padding="0,12"
+                                  BackgroundColor="Transparent"
+                                  SemanticProperties.Description="{Binding DescripcionAccesible}"
+                                  SemanticProperties.Hint="Abre las opciones del movimiento">
+                                <!-- Tocar la fila abre la hoja de acciones. RelativeSource llega al ViewModel de la página. -->
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistorialViewModel}}, Path=OpcionesCommand, x:DataType=vm:HistorialViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+
+                                <!-- Ícono Phosphor de la categoría -->
+                                <Border Style="{StaticResource IconoFilaPapel}">
+                                    <Label Text="{Binding Icono}" Style="{StaticResource IconoFila}" />
                                 </Border>
 
-                                <!-- Categoría, fecha (+ etiqueta "Deuda") y nota -->
-                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                    <Label Text="{Binding Categoria}"
-                                           FontFamily="OpenSansSemibold"
-                                           LineBreakMode="TailTruncation" />
-                                    <HorizontalStackLayout Spacing="6">
-                                        <Label Text="{Binding Fecha, Converter={StaticResource FechaCorta}}"
-                                               Style="{StaticResource TextoSecundario}"
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="1"
+                                                     VerticalOptions="Center">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding Categoria}"
+                                               Style="{StaticResource TextoFuerte}"
                                                VerticalOptions="Center" />
-                                        <Border Style="{StaticResource Insignia}"
-                                                Padding="6,1"
-                                                IsVisible="{Binding EsAbonoDeuda}"
-                                                BackgroundColor="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}">
-                                            <Label Text="Deuda"
-                                                   FontSize="11"
-                                                   FontFamily="OpenSansSemibold"
-                                                   TextColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+                                        <Border Style="{StaticResource InsigniaDeuda}"
+                                                IsVisible="{Binding EsAbonoDeuda}">
+                                            <Label Text="Deuda" Style="{StaticResource TextoInsigniaDeuda}" />
                                         </Border>
                                     </HorizontalStackLayout>
-                                    <Label Text="{Binding Nota}"
+                                    <Label Text="{Binding Detalle}"
                                            Style="{StaticResource TextoSecundario}"
-                                           IsVisible="{Binding TieneNota}"
+                                           IsVisible="{Binding TieneDetalle}"
                                            MaxLines="2"
                                            LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
 
-                                <!-- Monto con signo: verde si es ingreso, rojo si es gasto -->
                                 <Label Grid.Column="2"
                                        Text="{Binding MontoConSigno}"
-                                       Style="{StaticResource MontoMovimiento}" />
-
-                                <!-- Botón visible para eliminar (en Windows deslizar con el mouse no es práctico).
-                                     Para llegar al comando del ViewModel desde la plantilla usamos RelativeSource. -->
-                                <Button Grid.Column="3"
-                                        Text="🗑️"
-                                        Style="{StaticResource BotonChico}"
-                                        WidthRequest="40"
-                                        HeightRequest="40"
-                                        Padding="0"
-                                        VerticalOptions="Center"
-                                        BackgroundColor="{AppThemeBinding Light={StaticResource GastoSuave}, Dark={StaticResource GastoSuaveDark}}"
-                                        TextColor="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistorialViewModel}}, Path=EliminarCommand, x:DataType=vm:HistorialViewModel}"
-                                        CommandParameter="{Binding .}"
-                                        SemanticProperties.Description="Eliminar movimiento"
-                                        ToolTipProperties.Text="Eliminar" />
+                                       Style="{StaticResource MontoFila}" />
                             </Grid>
-                        </Border>
+                        </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
+
+                <!-- Aire al final para que la última fila no quede pegada al borde -->
+                <CollectionView.Footer>
+                    <ContentView HeightRequest="32" />
+                </CollectionView.Footer>
             </CollectionView>
         </RefreshView>
 
-        <!-- ===== Estado vacío (el texto cambia según el filtro) ===== -->
-        <VerticalStackLayout Grid.Row="2"
+        <!-- ===== Estado vacío (cambia según el filtro) ===== -->
+        <VerticalStackLayout Grid.Row="1"
                              IsVisible="{Binding MostrarVacio}"
-                             Spacing="10"
-                             Padding="24,40,24,24">
-            <Label Text="{Binding IconoVacio}" FontSize="48" HorizontalOptions="Center" />
-            <Label Text="{Binding TituloVacio}"
-                   Style="{StaticResource TituloSeccion}"
-                   HorizontalTextAlignment="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
-            <Label Text="{Binding MensajeVacio}"
-                   Style="{StaticResource TextoSecundario}"
-                   HorizontalTextAlignment="Center"
-                   MaximumWidthRequest="420" />
-            <Button Text="+ Agregar movimiento"
-                    Style="{StaticResource BotonSecundario}"
-                    HorizontalOptions="Center"
-                    Margin="0,8,0,0"
-                    Command="{Binding NuevoMovimientoCommand}" />
+                             MaximumWidthRequest="760"
+                             HorizontalOptions="Fill"
+                             Padding="20,24,20,24">
+            <Border Style="{StaticResource EstadoVacioMovimientos}">
+                <VerticalStackLayout Spacing="8" MaximumWidthRequest="440">
+                    <Border Style="{StaticResource MarcoIconoVacio}">
+                        <Label Text="{Binding IconoVacio}" Style="{StaticResource IconoVacio}" />
+                    </Border>
+                    <Label Text="{Binding TituloVacio}"
+                           Style="{StaticResource TituloSeccion}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding MensajeVacio}"
+                           Style="{StaticResource TextoSecundario}"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center" />
+                    <Button Text="{Binding BotonVacio}"
+                            Style="{StaticResource BotonSecundario}"
+                            HorizontalOptions="Center"
+                            Padding="20,0"
+                            Margin="0,10,0,0"
+                            Command="{Binding NuevoMovimientoCommand}" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </Grid>
 

@@ -31,7 +31,8 @@ public partial class NuevaDeudaViewModel : BaseViewModel
         MontoTotal = string.Empty;
         PagadoHastaAhora = string.Empty;
         Nota = string.Empty;
-        VistaPrevia = string.Empty;
+        VistaPreviaTexto = string.Empty;
+        VistaPreviaMonto = string.Empty;
         TieneFechaLimite = false;
         FechaLimite = DateTime.Today.AddMonths(1); // por defecto: dentro de un mes
     }
@@ -57,9 +58,26 @@ public partial class NuevaDeudaViewModel : BaseViewModel
     [ObservableProperty]
     public partial string Nota { get; set; }
 
-    /// <summary>Resumen en vivo: "Quedarán pendientes $X de $Y". Vacío si los montos aún no son válidos.</summary>
+    // ---------- Vista previa en vivo ("Quedarán pendientes $X") ----------
+    // El texto y el monto van por separado para mostrar el monto en Young Serif.
+
     [ObservableProperty]
-    public partial string VistaPrevia { get; set; }
+    public partial bool HayVistaPrevia { get; set; }
+
+    [ObservableProperty]
+    public partial string VistaPreviaTexto { get; set; }
+
+    /// <summary>Monto formateado; vacío cuando el aviso no lleva monto.</summary>
+    [ObservableProperty]
+    public partial string VistaPreviaMonto { get; set; }
+
+    /// <summary>Lo pagado supera el total: el aviso se pinta en rojo.</summary>
+    [ObservableProperty]
+    public partial bool VistaPreviaEsAlerta { get; set; }
+
+    /// <summary>Lo pagado es igual al total: se guardará liquidada (aviso en verde).</summary>
+    [ObservableProperty]
+    public partial bool VistaPreviaEsLiquidada { get; set; }
 
     // Métodos parciales generados por el toolkit: se llaman cuando cambia cada monto.
     partial void OnMontoTotalChanged(string value) => ActualizarVistaPrevia();
@@ -115,21 +133,32 @@ public partial class NuevaDeudaViewModel : BaseViewModel
     {
         if (!Dinero.TryParse(MontoTotal, out var total) || total <= 0m)
         {
-            VistaPrevia = string.Empty;
+            MostrarVistaPrevia(null);
             return;
         }
 
         var pagado = 0m;
         if (!string.IsNullOrWhiteSpace(PagadoHastaAhora) && !Dinero.TryParse(PagadoHastaAhora, out pagado))
         {
-            VistaPrevia = string.Empty;
+            MostrarVistaPrevia(null);
             return;
         }
 
-        VistaPrevia = pagado > total
-            ? "⚠️ Lo pagado no puede ser mayor que el monto total."
-            : pagado == total
-                ? "✓ Ya está pagada por completo: se guardará como liquidada."
-                : $"Quedarán pendientes {Dinero.Formatear(total - pagado)} de {Dinero.Formatear(total)}.";
+        if (pagado > total)
+            MostrarVistaPrevia("Lo pagado no puede ser mayor que el monto total.", alerta: true);
+        else if (pagado == total)
+            MostrarVistaPrevia("Ya está pagada por completo: se guardará como liquidada.", liquidada: true);
+        else
+            MostrarVistaPrevia("Quedarán pendientes ", Dinero.Formatear(total - pagado));
+    }
+
+    /// <summary>Muestra (o con texto null, oculta) la vista previa.</summary>
+    private void MostrarVistaPrevia(string? texto, string monto = "", bool alerta = false, bool liquidada = false)
+    {
+        VistaPreviaTexto = texto ?? string.Empty;
+        VistaPreviaMonto = monto;
+        VistaPreviaEsAlerta = alerta;
+        VistaPreviaEsLiquidada = liquidada;
+        HayVistaPrevia = texto is not null;
     }
 }

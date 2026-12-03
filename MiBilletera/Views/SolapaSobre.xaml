@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Solapa en V de un sobre de papel kraft. Ocupa todo el ancho y el alto que le den
+     (Aspect="Fill"), así sirve igual para el sobre de la lista, el estado vacío y la vista previa. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MiBilletera.Views.SolapaSobre"
+             InputTransparent="True">
+
+    <ContentView.Resources>
+        <!-- La solapa es kraft translúcido: un poco más oscura que el cuerpo del sobre -->
+        <Color x:Key="SolapaClaro">#38C9A273</Color>
+        <Color x:Key="SolapaOscuro">#4D6B4E30</Color>
+    </ContentView.Resources>
+
+    <Grid>
+        <Polygon Points="0,0 100,40 200,0"
+                 Aspect="Fill"
+                 Fill="{AppThemeBinding Light={StaticResource SolapaClaro}, Dark={StaticResource SolapaOscuro}}" />
+        <Polyline Points="0,0 100,40 200,0"
+                  Aspect="Fill"
+                  StrokeThickness="1.5"
+                  StrokeLineJoin="Round"
+                  Stroke="{AppThemeBinding Light={StaticResource Kraft}, Dark={StaticResource KraftDark}}" />
+    </Grid>
+</ContentView>

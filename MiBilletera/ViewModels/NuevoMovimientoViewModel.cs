@@ -35,7 +35,7 @@ public partial class NuevoMovimientoViewModel : BaseViewModel, IQueryAttributabl
         Nota = string.Empty;
         Fecha = DateTime.Today;
         SaldoDisponibleTexto = string.Empty;
-        CategoriasDisponibles = [];
+        Fichas = [];
 
         // Por defecto, un gasto (es lo que más se registra). Llenamos las categorías explícitamente
         // porque OnTipoChanged solo se ejecuta cuando el valor cambia.
@@ -46,19 +46,18 @@ public partial class NuevoMovimientoViewModel : BaseViewModel, IQueryAttributabl
     // ---------- Campos del formulario ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EsIngreso), nameof(EsGasto))]
+    [NotifyPropertyChangedFor(nameof(EsIngreso), nameof(EsGasto), nameof(MostrarSaldo))]
     public partial TipoTransaccion Tipo { get; set; }
 
     /// <summary>Texto tal como lo escribe el usuario; se interpreta con Dinero.TryParse al guardar.</summary>
     [ObservableProperty]
     public partial string MontoTexto { get; set; }
 
-    /// <summary>Categorías del tipo actual (se reemplaza la lista completa al cambiar de tipo).</summary>
+    /// <summary>Fichas de las categorías del tipo actual (se reemplaza la lista completa al cambiar de tipo).</summary>
     [ObservableProperty]
-    public partial List<string> CategoriasDisponibles { get; set; }
+    public partial List<FichaCategoria> Fichas { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IconoCategoria))]
     public partial string? CategoriaSeleccionada { get; set; }
 
     /// <summary>En .NET 10 DatePicker.Date es DateTime? (nullable), por eso la propiedad también lo es.</summary>
@@ -69,19 +68,24 @@ public partial class NuevoMovimientoViewModel : BaseViewModel, IQueryAttributabl
     [NotifyPropertyChangedFor(nameof(ContadorNota))]
     public partial string? Nota { get; set; }
 
-    /// <summary>Ayuda visual para los gastos, por ejemplo "Saldo disponible: $1,200.00".</summary>
+    /// <summary>Ayuda visual para los gastos: el saldo disponible ya formateado, por ejemplo "$1,200.00".</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MostrarSaldo))]
     public partial string SaldoDisponibleTexto { get; set; }
+
+    /// <summary>Saldo disponible numérico (para pintarlo en rojo si es negativo).</summary>
+    [ObservableProperty]
+    public partial decimal SaldoDisponible { get; set; }
 
     public bool EsIngreso => Tipo == TipoTransaccion.Ingreso;
 
     public bool EsGasto => Tipo == TipoTransaccion.Gasto;
 
+    /// <summary>El saldo de referencia solo se muestra al registrar un gasto (y si se pudo leer).</summary>
+    public bool MostrarSaldo => EsGasto && SaldoDisponibleTexto.Length > 0;
+
     /// <summary>No se permiten movimientos con fecha futura.</summary>
     public DateTime? FechaMaxima => DateTime.Today;
-
-    public string IconoCategoria =>
-        CategoriaSeleccionada is null ? "🏷️" : Categorias.Icono(CategoriaSeleccionada);
 
     public string ContadorNota => $"{Nota?.Length ?? 0}/{LargoMaximoNota}";
 
@@ -108,16 +112,27 @@ public partial class NuevoMovimientoViewModel : BaseViewModel, IQueryAttributabl
 
     partial void OnTipoChanged(TipoTransaccion value) => ActualizarSegunTipo();
 
+    partial void OnCategoriaSeleccionadaChanged(string? value) => MarcarFichaElegida();
+
     /// <summary>Ajusta título y categorías al tipo actual y selecciona la primera (o la preferida si es válida).</summary>
     private void ActualizarSegunTipo(string? categoriaPreferida = null)
     {
         Titulo = EsIngreso ? "Nuevo ingreso" : "Nuevo gasto";
 
-        var lista = Categorias.Para(Tipo).ToList();
-        CategoriasDisponibles = lista;
+        var lista = Categorias.Para(Tipo);
+        Fichas = lista.Select(nombre => new FichaCategoria(nombre, EsIngreso)).ToList();
         CategoriaSeleccionada = categoriaPreferida is not null && lista.Contains(categoriaPreferida)
             ? categoriaPreferida
             : lista.FirstOrDefault();
+
+        // Las fichas son nuevas: se marcan aunque la categoría no haya cambiado.
+        MarcarFichaElegida();
+    }
+
+    private void MarcarFichaElegida()
+    {
+        foreach (var ficha in Fichas)
+            ficha.Elegida = ficha.Nombre == CategoriaSeleccionada;
     }
 
     // ---------- Carga ----------
@@ -128,7 +143,8 @@ public partial class NuevoMovimientoViewModel : BaseViewModel, IQueryAttributabl
         try
         {
             var saldo = await _db.ObtenerSaldoDisponibleAsync();
-            SaldoDisponibleTexto = $"Saldo disponible: {Dinero.Formatear(saldo)}";
+            SaldoDisponible = saldo;
+            SaldoDisponibleTexto = saldo < 0m ? "−" + Dinero.Formatear(-saldo) : Dinero.Formatear(saldo);
         }
         catch (Exception ex)
         {
@@ -144,6 +160,14 @@ public partial class NuevoMovimientoViewModel : BaseViewModel, IQueryAttributabl
 
     [RelayCommand]
     private void ElegirGasto() => Tipo = TipoTransaccion.Gasto;
+
+    /// <summary>Al tocar una ficha de categoría.</summary>
+    [RelayCommand]
+    private void ElegirCategoria(FichaCategoria? ficha)
+    {
+        if (ficha is not null)
+            CategoriaSeleccionada = ficha.Nombre;
+    }
 
     /// <summary>
     /// Valida, pide confirmación si el gasto deja el saldo en negativo y guarda.

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Recursos de las pantallas de apartados (lista y formulario): el sobre de papel kraft.
+     Cada página lo incluye en sus Resources con <ResourceDictionary Source="ApartadosRecursos.xaml" />. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:controls="clr-namespace:MiBilletera.Controls">
+
+    <!-- Kraft translúcido para la pista de la barra (se ve sobre el papel del sobre) -->
+    <Color x:Key="SobrePistaClaro">#59C9A273</Color>
+    <Color x:Key="SobrePistaOscuro">#8C6B4E30</Color>
+
+    <!-- Tinta sepia para textos tenues sobre el papel kraft: el gris de TextoTenue
+         queda justo en el límite de contraste sobre ApartadoSuave. -->
+    <Color x:Key="SobreTintaClaro">#6E5034</Color>
+    <Color x:Key="SobreTintaOscuro">#C2AD94</Color>
+
+    <!-- Barra de lo guardado: relleno color Apartado sobre pista kraft -->
+    <Style x:Key="SobreBarra" TargetType="controls:BarraProgreso">
+        <Setter Property="ColorRelleno" Value="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+        <Setter Property="ColorPista" Value="{AppThemeBinding Light={StaticResource SobrePistaClaro}, Dark={StaticResource SobrePistaOscuro}}" />
+        <Setter Property="Margin" Value="0,14,0,0" />
+    </Style>
+
+    <!-- Texto tenue dentro del sobre ("de $meta", "Faltan $X", porcentaje) -->
+    <Style x:Key="SobreTextoTenue" TargetType="Label" BasedOn="{StaticResource TextoSecundario}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SobreTintaClaro}, Dark={StaticResource SobreTintaOscuro}}" />
+    </Style>
+
+    <!-- "de $meta" junto al monto: se baja un poco para compartir la línea base con Young Serif -->
+    <Style x:Key="SobreDeMeta" TargetType="Label" BasedOn="{StaticResource SobreTextoTenue}">
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="0,0,0,3" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <!-- Botones del sobre. Un Style explícito reemplaza al implícito: aquí se completan colores.
+         Miden 44 de alto para que sean fáciles de tocar. -->
+    <Style x:Key="SobreBotonAbonar" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumWidthRequest" Value="104" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+    </Style>
+
+    <!-- Sobre el papel kraft el borde gris verdoso de BotonChicoSuave se pierde: borde kraft -->
+    <Style x:Key="SobreBotonSuave" TargetType="Button" BasedOn="{StaticResource BotonChicoSuave}">
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumWidthRequest" Value="104" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Kraft}, Dark={StaticResource KraftDark}}" />
+    </Style>
+
+    <!-- Botón cuadrado de solo ícono (más opciones): su texto es un glifo de la fuente Iconos -->
+    <Style x:Key="SobreBotonMas" TargetType="Button" BasedOn="{StaticResource SobreBotonSuave}">
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="MinimumWidthRequest" Value="44" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontFamily" Value="Iconos" />
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+
+    <!-- Sello "Meta cumplida": tinta verde de ingreso, sin transparencia para que se lea bien en el kraft -->
+    <Style x:Key="SobreSello" TargetType="Border" BasedOn="{StaticResource Sello}">
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="Rotation" Value="-6" />
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+    </Style>
+
+    <Style x:Key="SobreSelloTexto" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+    </Style>
+
+    <Style x:Key="SobreSelloIcono" TargetType="Label" BasedOn="{StaticResource Icono}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+    </Style>
+</ResourceDictionary>

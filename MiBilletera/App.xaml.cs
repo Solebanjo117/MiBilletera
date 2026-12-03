@@ -5,6 +5,13 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+
+#if DEBUG
+        // Solo en Debug: permite forzar el tema para revisar el diseño
+        // (variable de entorno MIBILLETERA_TEMA = "Light" o "Dark").
+        if (Enum.TryParse<AppTheme>(Environment.GetEnvironmentVariable("MIBILLETERA_TEMA"), true, out var tema))
+            UserAppTheme = tema;
+#endif
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

@@ -20,4 +20,10 @@ public interface IDialogService
         string? placeholder = null,
         string? valorInicial = null,
         bool numerico = false);
+
+    /// <summary>
+    /// Muestra un menú de opciones (hoja de acciones). Devuelve el texto de la opción elegida,
+    /// o null si el usuario cancela. <paramref name="destructiva"/> se muestra resaltada (por ejemplo "Eliminar").
+    /// </summary>
+    Task<string?> ElegirOpcionAsync(string titulo, string? destructiva, params string[] opciones);
 }

@@ -1,3 +1,5 @@
+using MiBilletera.Helpers;
+
 namespace MiBilletera.Models;
 
 /// <summary>
@@ -42,25 +44,28 @@ public static class Categorias
     public static bool EsValida(TipoTransaccion tipo, string? categoria) =>
         categoria is not null && Para(tipo).Contains(categoria);
 
-    /// <summary>Emoji que representa la categoría en las listas.</summary>
+    /// <summary>
+    /// Glifo de la fuente de íconos (Phosphor) que representa la categoría.
+    /// Muéstralo en un Label con FontFamily="Iconos" (estilo "Icono"); no es un emoji.
+    /// </summary>
     public static string Icono(string? categoria) => categoria switch
     {
-        "Salario" => "💼",
-        "Negocio" => "🏪",
-        "Ventas" => "🛒",
-        "Regalo" => "🎁",
-        "Reembolso" => "↩️",
-        SaldoInicial => "🏦",
-        "Otros ingresos" => "💰",
-        "Comida" => "🍽️",
-        "Transporte" => "🚌",
-        "Servicios" => "💡",
-        "Vivienda" => "🏠",
-        "Salud" => "🩺",
-        "Educación" => "📚",
-        "Ocio" => "🎮",
-        "Compras" => "🛍️",
-        AbonoDeuda => "🧾",
-        _ => "💸"
+        "Salario" => Iconos.Maletin,
+        "Negocio" => Iconos.Tienda,
+        "Ventas" => Iconos.Etiqueta,
+        "Regalo" => Iconos.Regalo,
+        "Reembolso" => Iconos.Reembolso,
+        SaldoInicial => Iconos.Banco,
+        "Otros ingresos" => Iconos.Monedas,
+        "Comida" => Iconos.Comida,
+        "Transporte" => Iconos.Autobus,
+        "Servicios" => Iconos.Foco,
+        "Vivienda" => Iconos.Casa,
+        "Salud" => Iconos.Salud,
+        "Educación" => Iconos.Educacion,
+        "Ocio" => Iconos.Palomitas,
+        "Compras" => Iconos.Bolsa,
+        AbonoDeuda => Iconos.Recibo,
+        _ => Iconos.Dinero
     };
 }

@@ -31,4 +31,11 @@ public sealed class DialogService : IDialogService
                 maxLength: -1,
                 keyboard: numerico ? Keyboard.Numeric : Keyboard.Default,
                 initialValue: valorInicial ?? string.Empty));
+
+    public Task<string?> ElegirOpcionAsync(string titulo, string? destructiva, params string[] opciones) =>
+        MainThread.InvokeOnMainThreadAsync<string?>(async () =>
+        {
+            var eleccion = await PaginaActual.DisplayActionSheetAsync(titulo, "Cancelar", destructiva, opciones);
+            return eleccion is null or "Cancelar" ? null : eleccion;
+        });
 }

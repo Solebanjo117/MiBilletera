@@ -18,9 +18,16 @@ public partial class NuevoApartadoViewModel : BaseViewModel, IQueryAttributable
     private readonly IDatabaseService _db;
     private readonly INavigationService _navegacion;
 
+    // Textos de la vista previa mientras los campos están vacíos.
+    private const string NombreProvisional = "Tu apartado";
+    private const string SinMetaVistaPrevia = "Escribe tu meta para ver cuánto falta";
+
     // Id del apartado que se edita (null = crear uno nuevo) y si ya se cargaron sus datos.
     private int? _idApartado;
     private bool _datosCargados;
+
+    // Lo que ya tiene guardado el apartado (0 al crear); solo se usa en la vista previa.
+    private decimal _saldo;
 
     public NuevoApartadoViewModel(IDatabaseService db, IDialogService dialogos, INavigationService navegacion)
         : base(dialogos)
@@ -31,9 +38,12 @@ public partial class NuevoApartadoViewModel : BaseViewModel, IQueryAttributable
         Titulo = "Nuevo apartado";
         Nombre = string.Empty;
         MetaTexto = string.Empty;
-        MetaVistaPrevia = string.Empty;
+        NombreVistaPrevia = NombreProvisional;
+        SaldoVistaPrevia = Dinero.Formatear(0m);
+        MetaVistaPrevia = $"de {Dinero.Formatear(0m)}";
+        FaltanteVistaPrevia = SinMetaVistaPrevia;
         TextoBotonGuardar = "Crear apartado";
-        TextoAyuda = $"Tu apartado empieza en {Dinero.Formatear(0m)}. Después, desde la lista, usa «Abonar» " +
+        TextoAyuda = $"Tu sobre empieza en {Dinero.Formatear(0m)}. Después, desde la lista, usa «Abonar» " +
                      "para pasarle dinero de tu saldo disponible. Ese dinero sigue siendo tuyo; solo queda separado.";
     }
 
@@ -44,9 +54,27 @@ public partial class NuevoApartadoViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     public partial string MetaTexto { get; set; }
 
-    /// <summary>Cómo se entendió la meta escrita, por ejemplo "Meta: $5,000.00".</summary>
+    // ---- Vista previa: un sobre pequeño que se actualiza mientras escribes ----
+
+    /// <summary>El nombre escrito, o "Tu apartado" si todavía está vacío.</summary>
+    [ObservableProperty]
+    public partial string NombreVistaPrevia { get; set; }
+
+    /// <summary>Lo guardado: "$0.00" al crear; el saldo actual al editar.</summary>
+    [ObservableProperty]
+    public partial string SaldoVistaPrevia { get; set; }
+
+    /// <summary>Cómo se entendió la meta escrita, por ejemplo "de $5,000.00".</summary>
     [ObservableProperty]
     public partial string MetaVistaPrevia { get; set; }
+
+    /// <summary>Progreso del sobre (0 a 1) con la meta escrita.</summary>
+    [ObservableProperty]
+    public partial double ProgresoVistaPrevia { get; set; }
+
+    /// <summary>"Faltan $X", "Meta cumplida" o una invitación a escribir la meta.</summary>
+    [ObservableProperty]
+    public partial string FaltanteVistaPrevia { get; set; }
 
     [ObservableProperty]
     public partial string TextoAyuda { get; set; }
@@ -57,12 +85,25 @@ public partial class NuevoApartadoViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     public partial bool EsEdicion { get; set; }
 
-    // El toolkit genera este método parcial; se llama cada vez que cambia MetaTexto.
-    partial void OnMetaTextoChanged(string value)
+    // El toolkit genera estos métodos parciales; se llaman cada vez que cambia el campo.
+    partial void OnNombreChanged(string value)
     {
-        MetaVistaPrevia = Dinero.TryParse(value, out var meta) && meta > 0m
-            ? $"Meta: {Dinero.Formatear(meta)}"
-            : string.Empty;
+        var nombre = (value ?? string.Empty).Trim();
+        NombreVistaPrevia = nombre.Length > 0 ? nombre : NombreProvisional;
+    }
+
+    partial void OnMetaTextoChanged(string value) => ActualizarVistaPreviaMeta();
+
+    private void ActualizarVistaPreviaMeta()
+    {
+        var meta = Dinero.TryParse(MetaTexto, out var monto) && monto > 0m ? monto : 0m;
+        MetaVistaPrevia = $"de {Dinero.Formatear(meta)}";
+        ProgresoVistaPrevia = meta > 0m ? (double)Math.Clamp(_saldo / meta, 0m, 1m) : 0d;
+
+        var faltante = Math.Max(0m, meta - _saldo);
+        FaltanteVistaPrevia = meta <= 0m ? SinMetaVistaPrevia
+            : faltante > 0m ? $"Faltan {Dinero.Formatear(faltante)}"
+            : "Meta cumplida";
     }
 
     /// <summary>Shell llama a este método con los parámetros de navegación antes de mostrar la página.</summary>
@@ -112,9 +153,11 @@ public partial class NuevoApartadoViewModel : BaseViewModel, IQueryAttributable
         }
 
         _datosCargados = true;
+        _saldo = apartado.Saldo;
+        SaldoVistaPrevia = Dinero.Formatear(apartado.Saldo);
         Nombre = apartado.Nombre;
         MetaTexto = apartado.Meta.ToString("N2", Dinero.Cultura);
-        TextoAyuda = $"Este apartado tiene {Dinero.Formatear(apartado.Saldo)}. Cambiar el nombre o la meta no mueve dinero; " +
+        TextoAyuda = $"Este sobre tiene {Dinero.Formatear(apartado.Saldo)}. Cambiar el nombre o la meta no mueve dinero; " +
                      "para eso usa «Abonar» o «Retirar» en la lista.";
     }
 

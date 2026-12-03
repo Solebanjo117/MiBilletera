@@ -1,22 +1,31 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using MiBilletera.Helpers;
 using MiBilletera.Models;
 
 namespace MiBilletera.ViewModels;
 
 /// <summary>
-/// Un apartado con sus textos ya preparados para la tarjeta de la lista.
-/// Es inmutable: cuando el apartado cambia, <see cref="ApartadosViewModel"/> crea uno nuevo.
+/// Un apartado con sus textos ya preparados para el sobre de la lista.
+/// Cuando cambia (abono, retiro o edición) se actualiza en su lugar con <see cref="Actualizar"/>:
+/// así la barra de progreso anima el cambio en vez de redibujarse desde cero.
 /// </summary>
-public sealed class ApartadoItemViewModel
+public sealed class ApartadoItemViewModel : ObservableObject
 {
+    // Propiedades que dependen del modelo; se notifican juntas cuando el modelo cambia.
+    private static readonly string[] PropiedadesCalculadas =
+    [
+        nameof(Apartado), nameof(Nombre), nameof(Saldo), nameof(Meta), nameof(Faltante),
+        nameof(Progreso), nameof(ProgresoTexto), nameof(MetaAlcanzada), nameof(MetaPendiente),
+        nameof(TieneSaldo), nameof(SaldoTexto), nameof(MetaTexto), nameof(FaltanteTexto)
+    ];
+
     public ApartadoItemViewModel(Apartado apartado)
     {
         Apartado = apartado;
-        Icono = ElegirIcono(apartado.Nombre);
     }
 
     /// <summary>El modelo original, por si se necesita algún dato extra.</summary>
-    public Apartado Apartado { get; }
+    public Apartado Apartado { get; private set; }
 
     public int Id => Apartado.Id;
 
@@ -28,20 +37,23 @@ public sealed class ApartadoItemViewModel
 
     public decimal Faltante => Apartado.Faltante;
 
-    /// <summary>Entre 0 y 1, listo para el ProgressBar.</summary>
+    /// <summary>Entre 0 y 1, listo para la BarraProgreso.</summary>
     public double Progreso => Apartado.Progreso;
 
+    /// <summary>Por ejemplo "31 %".</summary>
     public string ProgresoTexto => Apartado.ProgresoTexto;
 
     public bool MetaAlcanzada => Apartado.MetaAlcanzada;
 
+    public bool MetaPendiente => !Apartado.MetaAlcanzada;
+
     public bool TieneSaldo => Apartado.SaldoCentavos > 0;
 
-    /// <summary>Emoji según el nombre (🏖️ para "Vacaciones", 🏠 para "Renta"...).</summary>
-    public string Icono { get; }
+    /// <summary>Lo guardado, por ejemplo "$1,200.00".</summary>
+    public string SaldoTexto => Dinero.Formatear(Saldo);
 
-    /// <summary>Por ejemplo "$1,200.00 de $5,000.00".</summary>
-    public string SaldoDeMeta => $"{Dinero.Formatear(Saldo)} de {Dinero.Formatear(Meta)}";
+    /// <summary>Por ejemplo "de $5,000.00".</summary>
+    public string MetaTexto => $"de {Dinero.Formatear(Meta)}";
 
     /// <summary>Por ejemplo "Faltan $3,800.00".</summary>
     public string FaltanteTexto => $"Faltan {Dinero.Formatear(Faltante)}";
@@ -53,24 +65,17 @@ public sealed class ApartadoItemViewModel
         && otro.MetaCentavos == Apartado.MetaCentavos
         && otro.SaldoCentavos == Apartado.SaldoCentavos;
 
-    private static string ElegirIcono(string nombre)
+    /// <summary>Muestra los datos nuevos del mismo apartado (mismo Id) sin recrear el sobre.</summary>
+    public void Actualizar(Apartado apartado)
     {
-        var texto = nombre.ToLowerInvariant();
+        if (apartado.Id != Apartado.Id)
+            throw new ArgumentException("Solo se puede actualizar con el mismo apartado.", nameof(apartado));
 
-        if (Contiene(texto, "emergencia", "imprevisto", "urgencia")) return "🚨";
-        if (Contiene(texto, "vacaci", "viaje", "playa")) return "🏖️";
-        if (Contiene(texto, "renta", "casa", "hogar", "depa", "hipoteca")) return "🏠";
-        if (Contiene(texto, "auto", "carro", "coche", "moto")) return "🚗";
-        if (Contiene(texto, "escuela", "colegiatura", "estudio", "curso", "universidad")) return "🎓";
-        if (Contiene(texto, "regalo", "navidad", "cumple")) return "🎁";
-        if (Contiene(texto, "salud", "médico", "medico", "doctor", "dentista")) return "🩺";
-        if (Contiene(texto, "celular", "computadora", "laptop", "tecnolog")) return "💻";
-        if (Contiene(texto, "boda", "fiesta")) return "💍";
-        if (Contiene(texto, "mascota", "perro", "gato")) return "🐾";
+        if (TieneLosMismosDatos(apartado))
+            return;
 
-        return "🎯";
+        Apartado = apartado;
+        foreach (var propiedad in PropiedadesCalculadas)
+            OnPropertyChanged(propiedad);
     }
-
-    private static bool Contiene(string texto, params string[] palabras) =>
-        palabras.Any(p => texto.Contains(p, StringComparison.Ordinal));
 }

@@ -1,106 +1,122 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Formulario para crear o editar un apartado. Sobrio: papel, tinta y una vista previa del sobre. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:MiBilletera.ViewModels"
+             xmlns:views="clr-namespace:MiBilletera.Views"
+             xmlns:controls="clr-namespace:MiBilletera.Controls"
              x:Class="MiBilletera.Views.NuevoApartadoPage"
              x:DataType="vm:NuevoApartadoViewModel"
              Title="{Binding Titulo}">
 
     <ContentPage.Resources>
-        <!-- Un Style explícito reemplaza al implícito: aquí se completan colores y fondo. -->
-        <Style x:Key="ApFormBotonGuardar" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
-        </Style>
+        <ResourceDictionary>
+            <!-- Colores, barra y estilos del sobre (compartidos con la lista) -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ApartadosRecursos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <Style x:Key="ApFormEntradaMonto" TargetType="Entry" BasedOn="{StaticResource EntradaMonto}">
-            <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
-            <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
-        </Style>
+            <!-- Un Style explícito reemplaza al implícito: aquí se completan colores y tamaño. -->
+            <Style x:Key="ApFormEntrada" TargetType="Entry" BasedOn="{StaticResource EntradaBase}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+                <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
+            </Style>
+
+            <Style x:Key="ApFormEntradaMonto" TargetType="Entry" BasedOn="{StaticResource EntradaMonto}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+                <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}" />
+            </Style>
+        </ResourceDictionary>
     </ContentPage.Resources>
 
     <ScrollView>
         <!-- MaximumWidthRequest evita que el formulario se estire en escritorio -->
-        <VerticalStackLayout Padding="16,20,16,24" Spacing="20" MaximumWidthRequest="760">
+        <VerticalStackLayout Padding="16,24,16,32" Spacing="28" MaximumWidthRequest="760">
 
-            <!-- Presentación -->
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                <Border Style="{StaticResource IconoCirculo}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource ApartadoSuave}, Dark={StaticResource ApartadoSuaveDark}}">
-                    <Label Text="🎯" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <Label Grid.Column="1"
-                       Text="Ponle nombre a tu meta y decide cuánto quieres juntar."
-                       Style="{StaticResource TextoSecundario}"
-                       VerticalOptions="Center" />
-            </Grid>
+            <Label Text="Ponle nombre a tu meta y decide cuánto quieres juntar."
+                   Style="{StaticResource TextoSecundario}"
+                   FontSize="15" />
 
             <!-- Nombre -->
-            <VerticalStackLayout Spacing="6">
+            <VerticalStackLayout Spacing="8">
                 <Label Text="Nombre" Style="{StaticResource Etiqueta}" />
-                <Border Style="{StaticResource CampoFormulario}">
-                    <Entry Text="{Binding Nombre}"
+                <Border x:Name="CampoNombre" Style="{StaticResource CampoFormulario}">
+                    <Entry x:Name="EntradaNombre"
+                           Text="{Binding Nombre}"
+                           Style="{StaticResource ApFormEntrada}"
                            Placeholder="Ej. Emergencias, Vacaciones, Renta"
                            MaxLength="60"
                            ReturnType="Next"
                            ClearButtonVisibility="WhileEditing"
                            Completed="AlCompletarNombre" />
                 </Border>
-                <Label Text="Hasta 60 caracteres. No puede repetirse con otro apartado."
+                <Label Text="Hasta 60 caracteres, sin repetir el nombre de otro apartado."
                        Style="{StaticResource TextoSecundario}"
-                       Margin="4,0,0,0" />
+                       Margin="2,0,0,0" />
             </VerticalStackLayout>
 
-            <!-- Meta -->
-            <VerticalStackLayout Spacing="6">
+            <!-- Meta: monto grande en Young Serif -->
+            <VerticalStackLayout Spacing="8">
                 <Label Text="Meta" Style="{StaticResource Etiqueta}" />
-                <Border Style="{StaticResource CampoFormulario}">
+                <Border x:Name="CampoMeta" Style="{StaticResource CampoFormulario}" Padding="16,6">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
-                        <!-- El gris sale del estilo TextoSecundario. No se usa la clave de color
-                             "TextoSecundario" en un AppThemeBinding: también existe un Style con ese
-                             nombre y StaticResource lo encuentra primero, así que el color no se aplicaría. -->
+                        <!-- Color por clave de color (TextoTenue): "TextoSecundario" es un estilo, no un color -->
                         <Label Text="$"
-                               Style="{StaticResource TextoSecundario}"
-                               FontFamily="OpenSansSemibold"
-                               FontSize="28"
-                               VerticalOptions="Center" />
+                               FontFamily="YoungSerif"
+                               FontSize="34"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
                         <Entry x:Name="EntradaMeta"
                                Grid.Column="1"
                                Text="{Binding MetaTexto}"
                                Style="{StaticResource ApFormEntradaMonto}"
                                ReturnType="Done"
-                               ReturnCommand="{Binding GuardarCommand}" />
+                               ReturnCommand="{Binding GuardarCommand}"
+                               SemanticProperties.Description="Meta en pesos" />
                     </Grid>
                 </Border>
-                <!-- Muestra cómo se entendió el monto escrito (por ejemplo "Meta: $5,000.00") -->
-                <Label Text="{Binding MetaVistaPrevia}"
-                       IsVisible="{Binding MetaVistaPrevia, Converter={StaticResource TextoNoVacio}}"
-                       Style="{StaticResource TextoSecundario}"
-                       Margin="4,0,0,0" />
             </VerticalStackLayout>
 
-            <!-- Ayuda: crear empieza en $0; editar no cambia el saldo -->
-            <Border StrokeThickness="0"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,12"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource ApartadoSuave}, Dark={StaticResource ApartadoSuaveDark}}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                    <Label Text="💡" FontSize="18" VerticalOptions="Start" />
-                    <Label Grid.Column="1"
-                           Text="{Binding TextoAyuda}"
-                           FontSize="13"
-                           VerticalOptions="Center" />
-                </Grid>
-            </Border>
+            <!-- Vista previa: el sobre como se verá en la lista -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Así se verá tu sobre" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource Sobre}"
+                        MaximumWidthRequest="360"
+                        HorizontalOptions="Start">
+                    <Grid RowDefinitions="32,Auto">
+                        <views:SolapaSobre />
 
-            <!-- Acciones -->
-            <VerticalStackLayout Spacing="10">
+                        <VerticalStackLayout Grid.Row="1" Padding="16,4,16,18" Spacing="0">
+                            <Label Text="{Binding NombreVistaPrevia}"
+                                   Style="{StaticResource TituloSeccion}"
+                                   LineBreakMode="TailTruncation" />
+                            <HorizontalStackLayout Spacing="6" Margin="0,4,0,0">
+                                <Label Text="{Binding SaldoVistaPrevia}" Style="{StaticResource MontoMediano}" />
+                                <Label Text="{Binding MetaVistaPrevia}" Style="{StaticResource SobreDeMeta}" />
+                            </HorizontalStackLayout>
+                            <controls:BarraProgreso Progreso="{Binding ProgresoVistaPrevia}" Style="{StaticResource SobreBarra}" />
+                            <Label Text="{Binding FaltanteVistaPrevia}"
+                                   Style="{StaticResource SobreTextoTenue}"
+                                   Margin="0,10,0,0" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <!-- Crear empieza en $0; editar no mueve dinero -->
+                <Label Text="{Binding TextoAyuda}"
+                       Style="{StaticResource TextoSecundario}"
+                       Margin="2,4,0,0" />
+            </VerticalStackLayout>
+
+            <!-- Acciones: el botón principal grande al final -->
+            <VerticalStackLayout Spacing="4">
                 <Button Text="{Binding TextoBotonGuardar}"
-                        Style="{StaticResource ApFormBotonGuardar}"
+                        Style="{StaticResource BotonPrimario}"
                         Command="{Binding GuardarCommand}" />
                 <Button Text="Cancelar"
-                        Style="{StaticResource BotonSecundario}"
+                        Style="{StaticResource BotonTexto}"
+                        HorizontalOptions="Center"
+                        MinimumHeightRequest="44"
                         Command="{Binding CancelarCommand}" />
             </VerticalStackLayout>
         </VerticalStackLayout>

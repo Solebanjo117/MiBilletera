@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
@@ -19,16 +19,17 @@
     </Style>
 
     <Style TargetType="BoxView">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 
-    <Style TargetType="Button">
+    <Style TargetType="Button" x:Key="BotonBase">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontFamily" Value="FigtreeSemiBold"/>
+        <Setter Property="FontSize" Value="15"/>
         <Setter Property="BorderWidth" Value="0"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -69,7 +70,7 @@
     <Style TargetType="DatePicker">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="FigtreeRegular"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -90,7 +91,7 @@
     <Style TargetType="Editor">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="FigtreeRegular"/>
         <Setter Property="FontSize" Value="14" />
         <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
@@ -109,10 +110,10 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Entry">
+    <Style TargetType="Entry" x:Key="EntradaBase">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="FigtreeRegular"/>
         <Setter Property="FontSize" Value="14" />
         <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
@@ -153,11 +154,11 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Label">
+    <Style TargetType="Label" x:Key="LabelBase">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="FigtreeRegular" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -172,14 +173,14 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Label" x:Key="Headline">
+    <Style TargetType="Label" x:Key="Headline" BasedOn="{StaticResource LabelBase}">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="32" />
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
-    <Style TargetType="Label" x:Key="SubHeadline">
+    <Style TargetType="Label" x:Key="SubHeadline" BasedOn="{StaticResource LabelBase}">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="24" />
         <Setter Property="HorizontalOptions" Value="Center" />
@@ -190,7 +191,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="FigtreeRegular"/>
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -228,7 +229,7 @@
     <Style TargetType="RadioButton">
         <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="FigtreeRegular"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -255,7 +256,7 @@
         <Setter Property="PlaceholderColor" Value="{StaticResource Gray500}" />
         <Setter Property="CancelButtonColor" Value="{StaticResource Gray500}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="FigtreeRegular" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -337,7 +338,7 @@
     <Style TargetType="TimePicker">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent"/>
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
+        <Setter Property="FontFamily" Value="FigtreeRegular"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
@@ -391,7 +392,7 @@
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
-        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource Tarjeta}, Dark={StaticResource TarjetaDark}}" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieDark}}" />
         <Setter Property="Shell.TabBarForegroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
         <Setter Property="Shell.TabBarTitleColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
@@ -411,98 +412,186 @@
     </Style>
 
     <!-- =====================================================================
-         Estilos propios de MiBilletera (se usan con Style="{StaticResource Clave}")
+         Sistema de diseño de MiBilletera (Style="{StaticResource Clave}")
+
+         Idea: los objetos físicos del dinero. El saldo es un billete (tinta verde
+         con guilloché), los apartados son sobres de papel kraft y las deudas son
+         pagarés con sello. Todo lo demás es sobrio: papel, tinta y mucho aire.
+
+         Tipografía: Figtree para textos; Young Serif para montos (numerales de billete).
+         Escala: 13 · 15 · 18 · 22 · 30 · 34 · 46.
+         Radios: 14 billete y campos · 16 tarjetas · 18 grupos de lista · 10 botones chicos.
          ===================================================================== -->
 
-    <!-- Tarjetas -->
+    <!-- ===== Textos ===== -->
+    <Style TargetType="Label" x:Key="TituloPagina" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeBold" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TituloSeccion" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TextoSecundario" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TextoFuerte" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="Etiqueta" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Montos: siempre en Young Serif -->
+    <Style TargetType="Label" x:Key="MontoHeroe" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="46" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="MontoGrande" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="MontoMediano" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="MontoLista" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <!-- Textos sobre el billete -->
+    <Style TargetType="Label" x:Key="TextoBillete" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="TextColor" Value="{StaticResource BilleteTexto}" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TextoBilleteSuave" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{StaticResource BilleteTextoSuave}" />
+    </Style>
+
+    <!-- ===== Superficies ===== -->
+
+    <!-- Tarjeta blanca sobre el papel, con borde fino (sin sombras genéricas) -->
     <Style TargetType="Border" x:Key="Tarjeta">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Tarjeta}, Dark={StaticResource TarjetaDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 16" />
         <Setter Property="Padding" Value="16" />
     </Style>
 
-    <!-- Tarjeta destacada con degradado (saldo disponible) -->
-    <Style TargetType="Border" x:Key="TarjetaSaldo">
-        <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
-        <Setter Property="Padding" Value="20" />
-        <Setter Property="Background">
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="{StaticResource GradienteInicio}" Offset="0.0" />
-                <GradientStop Color="{StaticResource GradienteFin}" Offset="1.0" />
-            </LinearGradientBrush>
-        </Setter>
+    <!-- Contenedor de una lista agrupada: las filas van dentro, separadas por SeparadorFila -->
+    <Style TargetType="Border" x:Key="GrupoLista">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style TargetType="BoxView" x:Key="SeparadorFila">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Margin" Value="72,0,0,0" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+
+    <!-- El billete: tinta verde. Úsalo con el control Controls/BilleteView, que dibuja el guilloché. -->
+    <Style TargetType="Border" x:Key="Billete">
+        <Setter Property="BackgroundColor" Value="{StaticResource BilleteFondo}" />
+        <Setter Property="Stroke" Value="{StaticResource BilleteBorde}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Compatibilidad: la tarjeta de saldo ahora luce como billete -->
+    <Style TargetType="Border" x:Key="TarjetaSaldo" BasedOn="{StaticResource Billete}">
+        <Setter Property="Padding" Value="22" />
+    </Style>
+
+    <!-- Sobre de papel kraft (apartados) -->
+    <Style TargetType="Border" x:Key="Sobre">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ApartadoSuave}, Dark={StaticResource ApartadoSuaveDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Kraft}, Dark={StaticResource KraftDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Sello de goma (por ejemplo "PAGADO" en una deuda liquidada) -->
+    <Style TargetType="Border" x:Key="Sello">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="Rotation" Value="-8" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
     <!-- Contenedor de un campo de formulario -->
     <Style TargetType="Border" x:Key="CampoFormulario">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Tarjeta}, Dark={StaticResource TarjetaDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="Padding" Value="12,2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="14,4" />
     </Style>
 
-    <!-- Círculo para el emoji de una categoría -->
+    <!-- Cuadro para el ícono de una categoría (Label con estilo Icono dentro) -->
     <Style TargetType="Border" x:Key="IconoCirculo">
         <Setter Property="WidthRequest" Value="44" />
         <Setter Property="HeightRequest" Value="44" />
         <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 22" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Fondo}, Dark={StaticResource FondoDark}}" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
-    <!-- Insignia pequeña (por ejemplo "Liquidada" o "Vencida") -->
+    <!-- Insignia pequeña (por ejemplo "Vence en 3 días") -->
     <Style TargetType="Border" x:Key="Insignia">
         <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Padding" Value="10,3" />
         <Setter Property="HorizontalOptions" Value="Start" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
-    <!-- Textos -->
-    <Style TargetType="Label" x:Key="TituloPagina">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="26" />
+    <!-- Control segmentado: un Border "Segmentos" con botones BotonSegmento / BotonSegmentoActivo dentro -->
+    <Style TargetType="Border" x:Key="Segmentos">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource SuperficieDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="4" />
     </Style>
 
-    <Style TargetType="Label" x:Key="TituloSeccion">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="18" />
-    </Style>
-
-    <Style TargetType="Label" x:Key="TextoSecundario">
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoSecundario}, Dark={StaticResource TextoSecundarioDark}}" />
-    </Style>
-
-    <Style TargetType="Label" x:Key="Etiqueta">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Margin" Value="4,0,0,0" />
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoSecundario}, Dark={StaticResource TextoSecundarioDark}}" />
-    </Style>
-
-    <Style TargetType="Label" x:Key="MontoGrande">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="34" />
-    </Style>
-
-    <Style TargetType="Label" x:Key="MontoMediano">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="20" />
-    </Style>
-
-    <!-- Botones -->
-    <Style TargetType="Button" x:Key="BotonPrimario">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="HeightRequest" Value="50" />
+    <!-- ===== Botones ===== -->
+    <Style TargetType="Button" x:Key="BotonPrimario" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="HeightRequest" Value="52" />
     </Style>
 
     <Style TargetType="Button" x:Key="BotonIngreso" BasedOn="{StaticResource BotonPrimario}">
@@ -530,21 +619,83 @@
     </Style>
 
     <!-- Botón pequeño dentro de tarjetas (Abonar, Retirar...) -->
-    <Style TargetType="Button" x:Key="BotonChico">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    <Style TargetType="Button" x:Key="BotonChico" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="12,6" />
-        <Setter Property="HeightRequest" Value="38" />
-        <Setter Property="MinimumHeightRequest" Value="38" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
 
-    <!-- Entrada grande para escribir montos -->
-    <Style TargetType="Entry" x:Key="EntradaMonto">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="28" />
+    <!-- Botón pequeño discreto: fondo transparente con borde fino -->
+    <Style TargetType="Button" x:Key="BotonChicoSuave" BasedOn="{StaticResource BotonChico}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+    </Style>
+
+    <!-- Enlace de texto ("Ver todo") -->
+    <Style TargetType="Button" x:Key="BotonTexto" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinimumHeightRequest" Value="36" />
+    </Style>
+
+    <!-- Segmentos -->
+    <Style TargetType="Button" x:Key="BotonSegmento" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="BotonSegmentoActivo" BasedOn="{StaticResource BotonSegmento}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+    </Style>
+
+    <!-- ===== Entradas ===== -->
+
+    <!-- Entrada grande para escribir montos (numerales de billete) -->
+    <Style TargetType="Entry" x:Key="EntradaMonto" BasedOn="{StaticResource EntradaBase}">
+        <Setter Property="FontFamily" Value="YoungSerif" />
+        <Setter Property="FontSize" Value="34" />
         <Setter Property="Keyboard" Value="Numeric" />
         <Setter Property="Placeholder" Value="0.00" />
     </Style>
+
+    <!-- ===== Íconos (fuente Phosphor, alias "Iconos"; glifos en Helpers/Iconos.cs). La app no usa emojis. ===== -->
+    <Style TargetType="Label" x:Key="Icono">
+        <Setter Property="FontFamily" Value="Iconos" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="IconoChico" BasedOn="{StaticResource Icono}">
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- Ícono grande para estados vacíos -->
+    <Style TargetType="Label" x:Key="IconoGrande" BasedOn="{StaticResource Icono}">
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+    </Style>
+
+    <!-- Estilos implícitos: heredan de los estilos base con clave para que los estilos propios
+         (BasedOn="{StaticResource LabelBase}") también reciban fuente y colores del tema. -->
+    <Style TargetType="Label" BasedOn="{StaticResource LabelBase}" />
+    <Style TargetType="Button" BasedOn="{StaticResource BotonBase}" />
+    <Style TargetType="Entry" BasedOn="{StaticResource EntradaBase}" />
 
 </ResourceDictionary>

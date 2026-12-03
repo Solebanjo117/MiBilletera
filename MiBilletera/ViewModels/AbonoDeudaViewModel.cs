@@ -34,8 +34,10 @@ public partial class AbonoDeudaViewModel : BaseViewModel, IQueryAttributable
         PlaceholderNota = "Nota (opcional)";
         TextoPorcentajePagado = string.Empty;
         TextoPagarTodo = "Pagar todo";
-        TextoSaldoDisponible = string.Empty;
-        VistaPrevia = string.Empty;
+        DiaLimite = string.Empty;
+        MesLimite = string.Empty;
+        VistaPreviaTexto = string.Empty;
+        VistaPreviaMonto = string.Empty;
         Fecha = DateTime.Today;           // por defecto: hoy
         FechaMaxima = DateTime.Today;     // no se permiten abonos con fecha futura
     }
@@ -67,20 +69,44 @@ public partial class AbonoDeudaViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     public partial double Progreso { get; set; }
 
+    /// <summary>
+    /// Progreso que tendría la deuda con el monto escrito. En el pagaré de arriba se dibuja detrás
+    /// de la barra actual, en carmín translúcido, y se desliza mientras el usuario escribe.
+    /// </summary>
+    [ObservableProperty]
+    public partial double ProgresoProyectado { get; set; }
+
     /// <summary>"87% pagado". Se trunca (no redondea) para que solo una deuda liquidada diga 100 %.</summary>
     [ObservableProperty]
     public partial string TextoPorcentajePagado { get; set; }
 
+    // Talón del pagaré: día y mes de la fecha límite.
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SinFechaLimite))]
+    public partial bool TieneFechaLimite { get; set; }
+
+    public bool SinFechaLimite => !TieneFechaLimite;
+
+    [ObservableProperty]
+    public partial string DiaLimite { get; set; }
+
+    [ObservableProperty]
+    public partial string MesLimite { get; set; }
+
+    [ObservableProperty]
+    public partial bool EsVencida { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaldoNegativo))]
     public partial decimal SaldoDisponible { get; set; }
+
+    /// <summary>El saldo disponible ya es negativo: se pinta en rojo.</summary>
+    public bool SaldoNegativo => SaldoDisponible < 0m;
 
     /// <summary>"Pagar todo ($1,234.50)".</summary>
     [ObservableProperty]
     public partial string TextoPagarTodo { get; set; }
-
-    /// <summary>"Tu saldo disponible es $X."</summary>
-    [ObservableProperty]
-    public partial string TextoSaldoDisponible { get; set; }
 
     // ---------- Campos del formulario ----------
 
@@ -98,9 +124,26 @@ public partial class AbonoDeudaViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     public partial string PlaceholderNota { get; set; }
 
-    /// <summary>Cómo queda la deuda con el monto escrito. Vacío si el monto aún no es válido.</summary>
+    // ---------- Vista previa: cómo queda la deuda con el monto escrito ----------
+    // El texto y el monto van por separado para mostrar el monto en Young Serif.
+
     [ObservableProperty]
-    public partial string VistaPrevia { get; set; }
+    public partial bool HayVistaPrevia { get; set; }
+
+    [ObservableProperty]
+    public partial string VistaPreviaTexto { get; set; }
+
+    /// <summary>Monto formateado; vacío cuando el aviso no lleva monto.</summary>
+    [ObservableProperty]
+    public partial string VistaPreviaMonto { get; set; }
+
+    /// <summary>El abono supera lo pendiente: el aviso se pinta en rojo.</summary>
+    [ObservableProperty]
+    public partial bool VistaPreviaEsAlerta { get; set; }
+
+    /// <summary>El abono liquida la deuda: el aviso se pinta en verde.</summary>
+    [ObservableProperty]
+    public partial bool VistaPreviaLiquida { get; set; }
 
     partial void OnMontoChanged(string value) => ActualizarVistaPrevia();
 
@@ -193,9 +236,9 @@ public partial class AbonoDeudaViewModel : BaseViewModel, IQueryAttributable
             {
                 var continuar = await Dialogos.ConfirmarAsync(
                     "Saldo insuficiente",
-                    $"Tu saldo disponible es {Dinero.Formatear(saldo)}. Si registras este abono de {Dinero.Formatear(monto)}, " +
-                    $"tu saldo quedará en {Dinero.Formatear(saldo - monto)}.\n\n¿Quieres registrarlo de todos modos?",
-                    "Registrar abono",
+                    $"Tu saldo disponible es {Dinero.Formatear(saldo)}. Si abonas {Dinero.Formatear(monto)}, " +
+                    $"tu saldo quedará en {Dinero.Formatear(saldo - monto)}.\n\n¿Quieres abonar de todos modos?",
+                    "Abonar",
                     "Cancelar");
 
                 if (!continuar)
@@ -208,9 +251,9 @@ public partial class AbonoDeudaViewModel : BaseViewModel, IQueryAttributable
             if (actualizada?.EstaLiquidada == true)
             {
                 await Dialogos.MostrarAlertaAsync(
-                    "¡Deuda liquidada! 🎉",
-                    $"Terminaste de pagar \"{actualizada.Acreedor}\". ¡Felicidades, una deuda menos!",
-                    "¡Genial!");
+                    "¡Deuda liquidada!",
+                    $"Terminaste de pagar \"{actualizada.Acreedor}\". Ya tiene su sello de pagado: una deuda menos.",
+                    "Listo");
             }
 
             await _navegacion.VolverAsync();
@@ -233,28 +276,48 @@ public partial class AbonoDeudaViewModel : BaseViewModel, IQueryAttributable
         TextoPorcentajePagado = DeudaPorcentajePagadoConverter.Texto(deuda);
         PlaceholderNota = $"Abono a {deuda.Acreedor}";
         TextoPagarTodo = $"Pagar todo ({Dinero.Formatear(deuda.Pendiente)})";
-        ActualizarTextoSaldo();
+
+        // Talón del pagaré
+        TieneFechaLimite = deuda.FechaLimite is not null;
+        DiaLimite = deuda.FechaLimite?.Day.ToString(Dinero.Cultura) ?? string.Empty;
+        MesLimite = deuda.FechaLimite is { } limite ? PagareFormato.MesDelTalon(limite) : string.Empty;
+        EsVencida = deuda.EstaVencida;
+
         HayDeuda = true;
         ActualizarVistaPrevia();
     }
-
-    partial void OnSaldoDisponibleChanged(decimal value) => ActualizarTextoSaldo();
-
-    private void ActualizarTextoSaldo() =>
-        TextoSaldoDisponible = $"Categoría «{Categorias.AbonoDeuda}». Tu saldo disponible es {Dinero.Formatear(SaldoDisponible)}.";
 
     private void ActualizarVistaPrevia()
     {
         if (!HayDeuda || !Dinero.TryParse(Monto, out var monto) || monto <= 0m)
         {
-            VistaPrevia = string.Empty;
+            ProgresoProyectado = Progreso;
+            MostrarVistaPrevia(null);
             return;
         }
 
-        VistaPrevia = monto > Pendiente
-            ? $"⚠️ El abono supera lo pendiente ({Dinero.Formatear(Pendiente)})."
-            : monto == Pendiente
-                ? "🎉 Con este abono liquidas la deuda."
-                : $"Después de este abono quedarán {Dinero.Formatear(Pendiente - monto)} pendientes.";
+        // Con centavos para que la proyección coincida con lo que guardará el servicio.
+        var totalCentavos = Dinero.ACentavos(MontoTotal);
+        var proyectado = totalCentavos <= 0
+            ? 0d
+            : Math.Clamp((double)(Dinero.ACentavos(Pagado) + Dinero.ACentavos(monto)) / totalCentavos, 0d, 1d);
+        ProgresoProyectado = proyectado;
+
+        if (monto > Pendiente)
+            MostrarVistaPrevia("El abono supera lo pendiente. Usa «Pagar todo» para liquidarla.", alerta: true);
+        else if (monto == Pendiente)
+            MostrarVistaPrevia("Con este abono liquidas la deuda.", liquida: true);
+        else
+            MostrarVistaPrevia("Quedarán pendientes ", Dinero.Formatear(Pendiente - monto));
+    }
+
+    /// <summary>Muestra (o con texto null, oculta) la vista previa.</summary>
+    private void MostrarVistaPrevia(string? texto, string monto = "", bool alerta = false, bool liquida = false)
+    {
+        VistaPreviaTexto = texto ?? string.Empty;
+        VistaPreviaMonto = monto;
+        VistaPreviaEsAlerta = alerta;
+        VistaPreviaLiquida = liquida;
+        HayVistaPrevia = texto is not null;
     }
 }

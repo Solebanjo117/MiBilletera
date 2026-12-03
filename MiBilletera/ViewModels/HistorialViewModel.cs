@@ -18,10 +18,13 @@ public enum FiltroMovimientos
 }
 
 /// <summary>
-/// Historial (pestaña Movimientos): lista filtrable de ingresos y gastos, total del filtro y borrado.
+/// Historial (pestaña Movimientos): lista filtrable agrupada por día, total del filtro y borrado.
 /// </summary>
 public partial class HistorialViewModel : BaseViewModel
 {
+    /// <summary>Opción destructiva de la hoja de acciones de una fila.</summary>
+    public const string OpcionEliminar = "Eliminar movimiento";
+
     private readonly IDatabaseService _db;
     private readonly INavigationService _navegacion;
 
@@ -33,11 +36,10 @@ public partial class HistorialViewModel : BaseViewModel
 
         Titulo = "Movimientos";
         Filtro = FiltroMovimientos.Todos;
-        Movimientos = [];
+        Grupos = [];
         TituloTotal = string.Empty;
         TotalTexto = Dinero.Formatear(0m);
         TotalEsPositivo = true;
-        DetalleTotal = string.Empty;
         ConteoTexto = string.Empty;
     }
 
@@ -45,16 +47,17 @@ public partial class HistorialViewModel : BaseViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FiltroEsTodos), nameof(FiltroEsIngresos), nameof(FiltroEsGastos))]
-    [NotifyPropertyChangedFor(nameof(IconoVacio), nameof(TituloVacio), nameof(MensajeVacio))]
+    [NotifyPropertyChangedFor(nameof(IconoVacio), nameof(TituloVacio), nameof(MensajeVacio), nameof(BotonVacio))]
     public partial FiltroMovimientos Filtro { get; set; }
 
     /// <summary>
-    /// Se reemplaza completa al recargar (un solo aviso a la lista) y se usa Remove al eliminar
-    /// para que la lista no regrese al principio.
+    /// Movimientos agrupados por día (más reciente arriba). Se reemplaza completa al recargar
+    /// (un solo aviso a la lista); al eliminar se quita solo la fila para que la lista no regrese al principio.
     /// </summary>
     [ObservableProperty]
-    public partial ObservableCollection<Transaccion> Movimientos { get; set; }
+    public partial ObservableCollection<GrupoMovimientosDia> Grupos { get; set; }
 
+    /// <summary>"Balance", "Total de ingresos" o "Total de gastos".</summary>
     [ObservableProperty]
     public partial string TituloTotal { get; set; }
 
@@ -65,9 +68,7 @@ public partial class HistorialViewModel : BaseViewModel
     [ObservableProperty]
     public partial bool TotalEsPositivo { get; set; }
 
-    [ObservableProperty]
-    public partial string DetalleTotal { get; set; }
-
+    /// <summary>Línea de contexto del encabezado, por ejemplo "21 movimientos registrados".</summary>
     [ObservableProperty]
     public partial string ConteoTexto { get; set; }
 
@@ -91,29 +92,38 @@ public partial class HistorialViewModel : BaseViewModel
 
     public bool MostrarVacio => YaCargo && !HayMovimientos;
 
-    // Textos del estado vacío según el filtro
+    // Estado vacío según el filtro: una invitación a registrar, no un lamento.
+
+    /// <summary>Glifo Phosphor del estado vacío (se muestra con el estilo Icono): hacia dónde va el dinero.</summary>
     public string IconoVacio => Filtro switch
     {
-        FiltroMovimientos.Ingresos => "💰",
-        FiltroMovimientos.Gastos => "🧾",
-        _ => "📭"
+        FiltroMovimientos.Ingresos => Iconos.Entrada,
+        FiltroMovimientos.Gastos => Iconos.Salida,
+        _ => Iconos.Movimientos
     };
 
     public string TituloVacio => Filtro switch
     {
-        FiltroMovimientos.Ingresos => "Sin ingresos registrados",
-        FiltroMovimientos.Gastos => "Sin gastos registrados",
-        _ => "Aún no hay movimientos"
+        FiltroMovimientos.Ingresos => "Registra tu primer ingreso",
+        FiltroMovimientos.Gastos => "Registra tu primer gasto",
+        _ => "Registra tu primer movimiento"
     };
 
     public string MensajeVacio => Filtro switch
     {
         FiltroMovimientos.Ingresos =>
-            "Cuando registres un ingreso (salario, ventas, un regalo…) aparecerá aquí.",
+            "Salario, ventas, un regalo: todo lo que entra suma a tu saldo disponible.",
         FiltroMovimientos.Gastos =>
-            "Cuando registres un gasto aparecerá aquí. ¡Buen momento para empezar a llevar la cuenta!",
+            "Anota cada gasto y sabrás a dónde se va tu dinero.",
         _ =>
-            "Registra tu primer ingreso o gasto. Si ya tienes dinero, empieza con un ingreso de la categoría «Saldo inicial»."
+            "Anota lo que entra y lo que sale. Si ya tienes dinero, empieza con un ingreso de la categoría «Saldo inicial»."
+    };
+
+    public string BotonVacio => Filtro switch
+    {
+        FiltroMovimientos.Ingresos => "Registrar ingreso",
+        FiltroMovimientos.Gastos => "Registrar gasto",
+        _ => "Registrar movimiento"
     };
 
     // ---------- Carga ----------
@@ -134,10 +144,19 @@ public partial class HistorialViewModel : BaseViewModel
         }
         while (filtroCargado != Filtro);
 
-        Movimientos = new ObservableCollection<Transaccion>(lista);
+        Grupos = AgruparPorDia(lista, DateTime.Today);
         ActualizarTotales();
         YaCargo = true;
     }
+
+    /// <summary>La base ya los entrega del más reciente al más antiguo; se conserva ese orden dentro de cada día.</summary>
+    private static ObservableCollection<GrupoMovimientosDia> AgruparPorDia(List<Transaccion> lista, DateTime hoy) =>
+        new(lista
+            .GroupBy(t => t.Fecha.Date)
+            .Select(g => new GrupoMovimientosDia(
+                g.Key,
+                FechasMovimientos.Dia(g.Key, hoy),
+                g.Select((t, i) => new FilaMovimiento(t, t.Nota, mostrarSeparador: i > 0)))));
 
     /// <summary>Comando del RefreshView (ver la nota en MainViewModel sobre AllowConcurrentExecutions).</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -186,16 +205,29 @@ public partial class HistorialViewModel : BaseViewModel
     }
 
     /// <summary>
-    /// Elimina un movimiento después de confirmar. Si era un abono a deuda, avisa que el abono se revierte;
-    /// si era un ingreso y el saldo disponible quedará en negativo, lo dice antes de confirmar.
+    /// Al tocar una fila se abre una hoja de acciones con "Eliminar movimiento" como opción destructiva.
     /// En XAML se usa con CommandParameter="{Binding .}" desde cada fila.
     /// </summary>
     [RelayCommand]
-    private async Task EliminarAsync(Transaccion? movimiento)
+    private async Task OpcionesAsync(FilaMovimiento? fila)
     {
-        if (movimiento is null || EstaOcupado)
+        if (fila is null || EstaOcupado)
             return;
 
+        var t = fila.Transaccion;
+        var titulo = $"{t.Categoria}, {t.MontoConSigno} ({FechasMovimientos.Corta(t.Fecha)})";
+
+        if (await Dialogos.ElegirOpcionAsync(titulo, OpcionEliminar) == OpcionEliminar)
+            await EliminarAsync(fila);
+    }
+
+    /// <summary>
+    /// Elimina un movimiento después de confirmar. Si era un abono a deuda, avisa que el abono se revierte;
+    /// si era un ingreso y el saldo disponible quedará en negativo, lo dice antes de confirmar.
+    /// </summary>
+    private async Task EliminarAsync(FilaMovimiento fila)
+    {
+        var movimiento = fila.Transaccion;
         var monto = Dinero.Formatear(movimiento.Monto);
         var fecha = FechasMovimientos.Corta(movimiento.Fecha);
 
@@ -217,7 +249,7 @@ public partial class HistorialViewModel : BaseViewModel
             // Quitar un ingreso baja el saldo disponible. Si quedará en negativo lo avisamos,
             // igual que al registrar un gasto mayor que el saldo.
             if (movimiento.EsIngreso && await SaldoTrasQuitarIngresoAsync(movimiento.Monto) is { } quedaria && quedaria < 0m)
-                mensaje += $"⚠️ Tu saldo disponible quedará en negativo: {Dinero.Formatear(quedaria)}.\n\n";
+                mensaje += $"Atención: tu saldo disponible quedará en negativo ({Dinero.Formatear(quedaria)}).\n\n";
 
             mensaje += "Esta acción no se puede deshacer.";
         }
@@ -231,10 +263,25 @@ public partial class HistorialViewModel : BaseViewModel
             "No se pudo eliminar");
 
         // Si todo salió bien y el filtro no cambió, quitamos la fila sin recargar (la lista conserva su posición).
-        if (eliminado && filtroAntes == Filtro && Movimientos.Remove(movimiento))
+        if (eliminado && filtroAntes == Filtro && QuitarFila(fila))
             ActualizarTotales();
         else
             await CargarAsync();
+    }
+
+    /// <summary>Quita la fila de su día; si el día queda vacío, quita también el día.</summary>
+    private bool QuitarFila(FilaMovimiento fila)
+    {
+        var grupo = Grupos.FirstOrDefault(g => g.Contains(fila));
+        if (grupo is null || !grupo.Remove(fila))
+            return false;
+
+        if (grupo.Count == 0)
+            Grupos.Remove(grupo);
+        else
+            grupo[0].MostrarSeparador = false; // la nueva primera fila del día no lleva línea arriba
+
+        return true;
     }
 
     /// <summary>
@@ -258,37 +305,40 @@ public partial class HistorialViewModel : BaseViewModel
 
     private void ActualizarTotales()
     {
-        var ingresos = Movimientos.Where(m => m.EsIngreso).Sum(m => m.Monto);
-        var gastos = Movimientos.Where(m => !m.EsIngreso).Sum(m => m.Monto);
-        var cantidad = Movimientos.Count;
+        var movimientos = Grupos.SelectMany(g => g).Select(f => f.Transaccion).ToList();
+        var ingresos = movimientos.Where(m => m.EsIngreso).Sum(m => m.Monto);
+        var gastos = movimientos.Where(m => !m.EsIngreso).Sum(m => m.Monto);
+        var cantidad = movimientos.Count;
 
         HayMovimientos = cantidad > 0;
-        ConteoTexto = cantidad == 1 ? "1 movimiento" : $"{cantidad} movimientos";
 
         switch (Filtro)
         {
             case FiltroMovimientos.Ingresos:
+                ConteoTexto = cantidad == 1 ? "1 ingreso registrado" : $"{cantidad} ingresos registrados";
                 TituloTotal = "Total de ingresos";
                 TotalTexto = "+" + Dinero.Formatear(ingresos);
                 TotalEsPositivo = true;
-                DetalleTotal = string.Empty;
                 break;
 
             case FiltroMovimientos.Gastos:
+                ConteoTexto = cantidad == 1 ? "1 gasto registrado" : $"{cantidad} gastos registrados";
                 TituloTotal = "Total de gastos";
                 TotalTexto = "−" + Dinero.Formatear(gastos);
                 TotalEsPositivo = false;
-                DetalleTotal = string.Empty;
                 break;
 
             default:
                 var neto = ingresos - gastos;
-                TituloTotal = "Balance (ingresos − gastos)";
+                ConteoTexto = cantidad == 1 ? "1 movimiento registrado" : $"{cantidad} movimientos registrados";
+                TituloTotal = "Balance de ingresos y gastos";
                 TotalTexto = (neto < 0m ? "−" : "+") + Dinero.Formatear(Math.Abs(neto));
                 TotalEsPositivo = neto >= 0m;
-                DetalleTotal = $"Ingresos +{Dinero.Formatear(ingresos)}  ·  Gastos −{Dinero.Formatear(gastos)}";
                 break;
         }
+
+        if (cantidad == 0)
+            ConteoTexto = "Lo que entra y lo que sale, día por día";
     }
 
     private static TipoTransaccion? TipoDelFiltro(FiltroMovimientos filtro) => filtro switch

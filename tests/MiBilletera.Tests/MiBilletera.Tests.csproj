@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
     Pruebas de las reglas de negocio (saldos, apartados, deudas) sin depender de MAUI.
@@ -15,6 +15,7 @@
   <ItemGroup>
     <Compile Include="..\..\MiBilletera\Models\*.cs" Link="Enlazados\Models\%(Filename)%(Extension)" />
     <Compile Include="..\..\MiBilletera\Helpers\Dinero.cs" Link="Enlazados\Helpers\Dinero.cs" />
+    <Compile Include="..\..\MiBilletera\Helpers\Iconos.cs" Link="Enlazados\Helpers\Iconos.cs" />
     <Compile Include="..\..\MiBilletera\Helpers\ReglaNegocioException.cs" Link="Enlazados\Helpers\ReglaNegocioException.cs" />
     <Compile Include="..\..\MiBilletera\Services\IDatabaseService.cs" Link="Enlazados\Services\IDatabaseService.cs" />
     <Compile Include="..\..\MiBilletera\Services\DatabaseService.cs" Link="Enlazados\Services\DatabaseService.cs" />

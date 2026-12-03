@@ -21,8 +21,14 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                // Figtree para textos y Young Serif para montos (estilo numerales de billete).
+                // Licencia SIL OFL 1.1: Resources/Fonts/Licencias.
+                fonts.AddFont("Figtree-Regular.ttf", "FigtreeRegular");
+                fonts.AddFont("Figtree-SemiBold.ttf", "FigtreeSemiBold");
+                fonts.AddFont("Figtree-Bold.ttf", "FigtreeBold");
+                fonts.AddFont("YoungSerif-Regular.ttf", "YoungSerif");
+                // Íconos Phosphor (licencia MIT): ver Helpers/Iconos.cs. La app no usa emojis.
+                fonts.AddFont("Phosphor.ttf", "Iconos");
             });
 
         // ---------- Servicios (una sola instancia para toda la app) ----------

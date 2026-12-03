@@ -1,169 +1,234 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Formulario "Abonar a deuda": pagaré compacto arriba (acreedor y pendiente), el monto del abono
+     como protagonista y un solo botón principal carmín al final. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:MiBilletera.ViewModels"
+             xmlns:controls="clr-namespace:MiBilletera.Controls"
+             xmlns:helpers="clr-namespace:MiBilletera.Helpers"
              x:Class="MiBilletera.Views.AbonoDeudaPage"
              x:DataType="vm:AbonoDeudaViewModel"
              Title="Abonar a deuda">
 
     <ContentPage.Resources>
-        <!-- Botón principal ámbar (color de las deudas) -->
-        <Style x:Key="BotonRegistrarAbono" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
-            <Setter Property="BorderWidth" Value="0" />
-        </Style>
-
-        <!-- Botón suave "Pagar todo" -->
-        <Style x:Key="BotonPagarTodo" TargetType="Button" BasedOn="{StaticResource BotonChico}">
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
-            <Setter Property="BorderWidth" Value="0" />
-        </Style>
+        <ResourceDictionary Source="DeudasRecursos.xaml" />
     </ContentPage.Resources>
 
     <Grid>
         <!-- Mientras se carga la deuda -->
         <ActivityIndicator IsRunning="{Binding EstaOcupado}"
                            IsVisible="{Binding HayDeuda, Converter={StaticResource BoolInverso}}"
+                           Color="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}"
                            HorizontalOptions="Center"
                            VerticalOptions="Center" />
 
         <ScrollView IsVisible="{Binding HayDeuda}">
             <!-- Ancho máximo 760 en escritorio; en teléfono ocupa todo el ancho -->
-            <VerticalStackLayout MaximumWidthRequest="760" Padding="16,16,16,24" Spacing="18">
+            <VerticalStackLayout MaximumWidthRequest="760" Padding="16,20,16,32" Spacing="28">
 
-                <!-- ===== Resumen de la deuda ===== -->
+                <!-- ===== Pagaré compacto ===== -->
                 <Border Style="{StaticResource Tarjeta}" Padding="0">
-                    <Grid ColumnDefinitions="5,*">
-                        <BoxView BackgroundColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+                    <Grid ColumnDefinitions="72,*">
 
-                        <VerticalStackLayout Grid.Column="1" Padding="16" Spacing="14">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                <Border Style="{StaticResource IconoCirculo}"
-                                        BackgroundColor="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}">
-                                    <Label Text="💳" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
-                                <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
-                                    <Label Text="Abono a" Style="{StaticResource TextoSecundario}" />
-                                    <Label Text="{Binding Acreedor}"
-                                           Style="{StaticResource TituloSeccion}"
-                                           LineBreakMode="WordWrap" />
-                                </VerticalStackLayout>
+                        <!-- Talón: fecha límite (roja si ya venció) -->
+                        <Border Style="{StaticResource TalonPagare}">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                                <Label Text="{Binding DiaLimite}"
+                                       Style="{StaticResource PagareDia}"
+                                       IsVisible="{Binding TieneFechaLimite}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding EsVencida}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding MesLimite}"
+                                       Style="{StaticResource PagareMes}"
+                                       IsVisible="{Binding TieneFechaLimite}" />
+                                <Label Text="{x:Static helpers:Iconos.Calendario}"
+                                       Style="{StaticResource InsigniaIcono}"
+                                       FontSize="22"
+                                       Margin="0,0,0,4"
+                                       IsVisible="{Binding SinFechaLimite}" />
+                                <Label Text="Sin fecha"
+                                       Style="{StaticResource PagareMes}"
+                                       IsVisible="{Binding SinFechaLimite}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Muescas de la perforación -->
+                        <Ellipse Grid.Column="1" Style="{StaticResource PagareMuesca}" VerticalOptions="Start" TranslationY="-9" />
+                        <Ellipse Grid.Column="1" Style="{StaticResource PagareMuesca}" VerticalOptions="End" TranslationY="9" />
+
+                        <!-- Cuerpo: acreedor, pendiente y avance (con la proyección del abono) -->
+                        <VerticalStackLayout Grid.Column="1" Padding="18,14,16,16" Spacing="10">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="Abono a" Style="{StaticResource TextoSecundario}" />
+                                <Label Text="{Binding Acreedor}"
+                                       Style="{StaticResource TituloSeccion}"
+                                       MaxLines="2"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+
+                            <!-- "Pendiente $X de $Y" (si no cabe, "de $Y" baja de renglón) -->
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="Pendiente" Style="{StaticResource TextoSecundario}" />
+                                <Label LineBreakMode="WordWrap">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Pendiente, Converter={StaticResource Moneda}}"
+                                                  FontFamily="YoungSerif"
+                                                  FontSize="22"
+                                                  TextColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+                                            <Span Text=" de&#160;"
+                                                  FontSize="13"
+                                                  TextColor="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+                                            <Span Text="{Binding MontoTotal, Converter={StaticResource Moneda}}"
+                                                  FontFamily="YoungSerif"
+                                                  FontSize="15"
+                                                  TextColor="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+
+                            <!-- Dos barras encimadas: detrás, en carmín translúcido, cómo quedaría con el abono escrito -->
+                            <Grid HeightRequest="6">
+                                <controls:BarraProgreso Progreso="{Binding ProgresoProyectado}"
+                                                        HeightRequest="6"
+                                                        ColorRelleno="{AppThemeBinding Light={StaticResource DeudaProyeccion}, Dark={StaticResource DeudaProyeccionDark}}"
+                                                        ColorPista="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}" />
+                                <controls:BarraProgreso Progreso="{Binding Progreso}"
+                                                        HeightRequest="6"
+                                                        ColorRelleno="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}"
+                                                        ColorPista="Transparent" />
                             </Grid>
 
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                <ProgressBar Progress="{Binding Progreso}"
-                                             VerticalOptions="Center"
-                                             ProgressColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
-                                <!-- Texto ya calculado en el ViewModel (trunca: nunca dice 100 % si aún hay pendiente) -->
-                                <Label Grid.Column="1"
-                                       Text="{Binding TextoPorcentajePagado}"
-                                       Style="{StaticResource TextoSecundario}"
-                                       VerticalOptions="Center" />
-                            </Grid>
-
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                                <VerticalStackLayout Spacing="2">
-                                    <Label Text="Total" Style="{StaticResource TextoSecundario}" />
-                                    <Label Text="{Binding MontoTotal, Converter={StaticResource Moneda}}"
-                                           FontFamily="OpenSansSemibold"
-                                           FontSize="15" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                    <Label Text="Pagado" Style="{StaticResource TextoSecundario}" />
-                                    <Label Text="{Binding Pagado, Converter={StaticResource Moneda}}"
-                                           FontFamily="OpenSansSemibold"
-                                           FontSize="15"
-                                           TextColor="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="2" Spacing="2">
-                                    <Label Text="Pendiente" Style="{StaticResource TextoSecundario}" />
-                                    <Label Text="{Binding Pendiente, Converter={StaticResource Moneda}}"
-                                           FontFamily="OpenSansSemibold"
-                                           FontSize="17"
-                                           TextColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
-                                </VerticalStackLayout>
-                            </Grid>
+                            <!-- Texto ya calculado en el ViewModel (trunca: nunca dice 100 % si aún hay pendiente) -->
+                            <Label Text="{Binding TextoPorcentajePagado}" Style="{StaticResource TextoSecundario}" />
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
 
-                <!-- ===== Monto del abono ===== -->
-                <VerticalStackLayout Spacing="8">
+                <!-- ===== Monto del abono (protagonista) ===== -->
+                <VerticalStackLayout Spacing="10">
                     <Label Text="¿Cuánto vas a abonar?" Style="{StaticResource Etiqueta}" />
-                    <Border Style="{StaticResource CampoFormulario}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
-                            <!-- El gris viene del Style TextoSecundario (la clave TextoSecundario es un Style,
-                                 no un Color, cuando se busca desde una página); FontSize local gana al del Style -->
-                            <Label Text="$"
-                                   Style="{StaticResource TextoSecundario}"
-                                   FontFamily="OpenSansSemibold"
-                                   FontSize="28"
-                                   VerticalOptions="Center" />
+                    <Border Style="{StaticResource CampoMontoDeuda}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <Label Text="$" Style="{StaticResource SignoMontoDeuda}" />
                             <Entry Grid.Column="1"
                                    Text="{Binding Monto}"
-                                   Style="{StaticResource EntradaMonto}" />
+                                   Style="{StaticResource EntradaMontoDeuda}"
+                                   SemanticProperties.Description="Monto del abono" />
                         </Grid>
                     </Border>
+
                     <Button Text="{Binding TextoPagarTodo}"
                             Style="{StaticResource BotonPagarTodo}"
-                            HorizontalOptions="Start"
                             Command="{Binding PagarTodoCommand}" />
-                    <Label Text="{Binding VistaPrevia}"
-                           Style="{StaticResource TextoSecundario}"
-                           FontFamily="OpenSansSemibold"
-                           Margin="4,0"
-                           IsVisible="{Binding VistaPrevia, Converter={StaticResource TextoNoVacio}}" />
+
+                    <!-- Vista previa en vivo: lo que quedará pendiente (rojo si se pasa, verde si la liquida) -->
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="8"
+                          Margin="2,2,2,0"
+                          IsVisible="{Binding HayVistaPrevia}">
+                        <Label Text="{x:Static helpers:Iconos.Recibo}"
+                               Style="{StaticResource IconoAyudaDeuda}"
+                               VerticalOptions="Center"
+                               Margin="0"
+                               TextColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding VistaPreviaEsAlerta}" Value="True">
+                                    <Setter Property="Text" Value="{x:Static helpers:Iconos.Advertencia}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding VistaPreviaLiquida}" Value="True">
+                                    <Setter Property="Text" Value="{x:Static helpers:Iconos.SelloVerificado}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Label Grid.Column="1" VerticalOptions="Center" LineBreakMode="WordWrap">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding VistaPreviaTexto}" FontFamily="FigtreeSemiBold" FontSize="15" />
+                                    <Span Text="{Binding VistaPreviaMonto}" FontFamily="YoungSerif" FontSize="18" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding VistaPreviaEsAlerta}" Value="True">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding VistaPreviaLiquida}" Value="True">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
                 </VerticalStackLayout>
 
-                <!-- ===== Fecha ===== -->
-                <VerticalStackLayout Spacing="6">
+                <!-- ===== Fecha del pago ===== -->
+                <VerticalStackLayout Spacing="8">
                     <Label Text="Fecha del pago" Style="{StaticResource Etiqueta}" />
                     <Border Style="{StaticResource CampoFormulario}">
-                        <DatePicker Date="{Binding Fecha}"
-                                    MaximumDate="{Binding FechaMaxima}"
-                                    Format="D" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Label Text="{x:Static helpers:Iconos.Calendario}"
+                                   Style="{StaticResource IconoChico}"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+                            <DatePicker Grid.Column="1"
+                                        Date="{Binding Fecha}"
+                                        MaximumDate="{Binding FechaMaxima}"
+                                        Format="D"
+                                        FontSize="15"
+                                        SemanticProperties.Description="Fecha del pago" />
+                        </Grid>
                     </Border>
                 </VerticalStackLayout>
 
                 <!-- ===== Nota ===== -->
-                <VerticalStackLayout Spacing="6">
+                <VerticalStackLayout Spacing="8">
                     <Label Text="Nota (opcional)" Style="{StaticResource Etiqueta}" />
                     <Border Style="{StaticResource CampoFormulario}">
                         <Entry Text="{Binding Nota}"
                                Placeholder="{Binding PlaceholderNota}"
-                               MaxLength="250" />
+                               MaxLength="250"
+                               FontSize="15" />
                     </Border>
                 </VerticalStackLayout>
 
                 <!-- ===== Aviso: el abono es un gasto ===== -->
-                <Border StrokeThickness="0"
-                        StrokeShape="RoundRectangle 12"
-                        Padding="14,12"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Tertiary}}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <Label Text="ℹ️" FontSize="16" VerticalOptions="Start" />
-                        <VerticalStackLayout Grid.Column="1" Spacing="2">
-                            <Label Text="Se registrará como gasto en tu historial de movimientos"
-                                   FontFamily="OpenSansSemibold"
-                                   LineBreakMode="WordWrap" />
-                            <Label Text="{Binding TextoSaldoDisponible}"
-                                   FontSize="13"
-                                   LineBreakMode="WordWrap" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="2,0">
+                    <Label Text="{x:Static helpers:Iconos.Info}" Style="{StaticResource IconoAyudaDeuda}" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="Se registrará como gasto en tus movimientos"
+                               Style="{StaticResource AyudaCampoDeuda}"
+                               FontSize="15"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+                        <!-- Saldo disponible: en rojo si ya es negativo -->
+                        <Label LineBreakMode="WordWrap">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Saldo disponible: "
+                                          FontSize="13"
+                                          TextColor="{AppThemeBinding Light={StaticResource TextoTenue}, Dark={StaticResource TextoTenueDark}}" />
+                                    <Span Text="{Binding SaldoDisponible, Converter={StaticResource Moneda}}"
+                                          FontFamily="YoungSerif"
+                                          FontSize="15" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding SaldoNegativo}" Value="True">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Grid>
 
-                <!-- ===== Acciones ===== -->
-                <VerticalStackLayout Spacing="10" Margin="0,4,0,0">
-                    <Button Text="Registrar abono"
-                            Style="{StaticResource BotonRegistrarAbono}"
-                            Command="{Binding GuardarCommand}" />
-                    <Button Text="Cancelar"
-                            Style="{StaticResource BotonSecundario}"
-                            Command="{Binding CancelarCommand}" />
-                </VerticalStackLayout>
+                <!-- ===== Acción principal ===== -->
+                <Button Text="Abonar a la deuda"
+                        Style="{StaticResource BotonPrincipalDeuda}"
+                        Command="{Binding GuardarCommand}" />
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

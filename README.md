@@ -18,6 +18,27 @@ Cada fase es un commit en el historial de git:
 | 2 | Dashboard (`MainPage`), formulario de nuevo movimiento e historial con filtros |
 | 3 | Apartados: lista con progreso, crear, abonar, retirar y eliminar |
 | 4 | Deudas: pendientes y liquidadas, crear, abonar y eliminar |
+| 5 | Diseño premium: sistema de diseño propio, tipografías, íconos Phosphor (sin emojis) y rediseño de cada pantalla |
+
+## Diseño
+
+La idea visual son **los objetos físicos del dinero**:
+
+- **Inicio → el billete.** El saldo disponible es un billete: tinta verde pino con un patrón guilloché
+  (las líneas finas de seguridad de los billetes) dibujado en código (`Controls/BilleteView`, `Controls/GuillocheDrawable`).
+- **Apartados → sobres** de papel kraft que se llenan (`Controls/BarraProgreso` anima cada abono o retiro).
+- **Deudas → pagarés** con talón de fecha límite; las liquidadas llevan un sello "PAGADO".
+- Lo demás es sobrio: papel, tinta y mucho aire. El color solo informa: verde = ingreso, rojo = gasto.
+
+| Elemento | Detalle |
+|----------|---------|
+| Paleta | Tinta `#12443F`, papel `#EEF2EE`, kraft `#C9A273`, carmín de sello `#9D174D`, ingreso `#1F7A4D`, gasto `#B42318` (cada uno con versión oscura) |
+| Tipografía | **Figtree** para textos y **Young Serif** para montos (como los numerales de un billete) |
+| Íconos | **Phosphor** (fuente `Iconos`, glifos en `Helpers/Iconos.cs`). La app no usa emojis porque se ven distinto en cada plataforma |
+| Temas | Claro y oscuro automáticos (`AppThemeBinding`) |
+
+Los colores están en `Resources/Styles/Colors.xaml` y los estilos en la sección "Sistema de diseño" de `Resources/Styles/Styles.xaml`.
+Las licencias de las fuentes (SIL OFL 1.1) y de Phosphor (MIT) están en `Resources/Fonts/Licencias`.
 
 ## Requisitos
 
@@ -62,9 +83,10 @@ MiBilletera/
 ├── Services/        DatabaseService (SQLite + reglas), DialogService, NavigationService
 ├── ViewModels/      Un ViewModel por pantalla (CommunityToolkit.Mvvm)
 ├── Views/           Páginas XAML
+├── Controls/        BilleteView (billete con guilloché) y BarraProgreso (barra animada)
 ├── Converters/      Convertidores de XAML (moneda, colores por tipo, etc.)
-├── Helpers/         Dinero (centavos y formato), Rutas, Constantes, ColoresApp
-└── Resources/       Estilos, colores, íconos y fuentes
+├── Helpers/         Dinero (centavos y formato), Iconos (glifos Phosphor), Rutas, Constantes, ColoresApp
+└── Resources/       Estilos, colores, fuentes (Figtree, Young Serif, Phosphor) e ícono de la app
 tests/
 └── MiBilletera.Tests/   Pruebas xUnit de las reglas de negocio (sin MAUI)
 ```

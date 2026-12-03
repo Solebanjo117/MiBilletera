@@ -6,7 +6,7 @@ namespace MiBilletera.Converters;
 /// <summary>
 /// Convierte <see cref="Models.Deuda.DiasRestantes"/> (int?) en el texto de la insignia de vencimiento:
 /// "Vence en 5 días", "Vence mañana", "Vence hoy", "Vencida hace 3 días"...
-/// Se registra en los Resources de DeudasPage como <c>DeudaVencimiento</c>.
+/// PagareViewModel usa <c>Texto</c> directamente; el convertidor queda para usarlo desde XAML.
 /// </summary>
 public sealed class DeudaVencimientoConverter : IValueConverter
 {
@@ -31,7 +31,7 @@ public sealed class DeudaVencimientoConverter : IValueConverter
 /// Convierte una <see cref="Deuda"/> en el texto "87% pagado".
 /// No usamos StringFormat='{0:P0}' porque P0 redondea: una deuda con 99.6 % pagado mostraría
 /// "100% pagado" junto a "Pendiente: $4.00". Aquí se trunca, así que solo una deuda liquidada llega a 100 %.
-/// Se registra en los Resources de DeudasPage como <c>DeudaPorcentajePagado</c>.
+/// PagareViewModel y AbonoDeudaViewModel usan <c>Texto</c> directamente (mismo cálculo en lista y abono).
 /// </summary>
 public sealed class DeudaPorcentajePagadoConverter : IValueConverter
 {

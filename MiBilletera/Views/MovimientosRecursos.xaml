@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Recursos compartidos por las pantallas de movimientos (Inicio e Historial).
+<!-- Estilos propios de las pantallas de movimientos (Inicio, Historial y Nuevo movimiento).
      Cada página lo incluye en sus Resources con <ResourceDictionary Source="MovimientosRecursos.xaml" />.
 
      Los colores de ingreso/gasto se ponen con DataTrigger + AppThemeBinding y no con un convertidor:
@@ -7,35 +7,86 @@
      abierta; un convertidor elegiría el color una sola vez, al convertir. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                    xmlns:models="clr-namespace:MiBilletera.Models"
-                    xmlns:conv="clr-namespace:MiBilletera.Converters">
+                    xmlns:vm="clr-namespace:MiBilletera.ViewModels">
 
-    <!-- Fecha corta en español: "02 dic 2026" -->
-    <conv:FechaCortaMovimientoConverter x:Key="FechaCorta" />
+    <!-- ===== Filas de movimientos ===== -->
 
-    <!-- Círculo del ícono de una fila: rojo suave si es gasto, verde suave si es ingreso.
-         El valor base va en un Setter del Style y el DataTrigger lo reemplaza cuando aplica.
-         x:DataType en el Binding: el estilo se usa dentro de plantillas de Transaccion. -->
-    <Style x:Key="IconoMovimiento" TargetType="Border" BasedOn="{StaticResource IconoCirculo}">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource GastoSuave}, Dark={StaticResource GastoSuaveDark}}" />
+    <!-- Ícono Phosphor de la categoría dentro de su cuadro (Transaccion.Icono es un glifo, no un emoji) -->
+    <Style x:Key="IconoFila" TargetType="Label" BasedOn="{StaticResource Icono}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Cuadro del ícono para filas que van directo sobre el papel (el de la lista agrupada usa IconoCirculo) -->
+    <Style x:Key="IconoFilaPapel" TargetType="Border" BasedOn="{StaticResource IconoCirculo}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+
+    <!-- Monto con signo de una fila: rojo si es gasto, verde si es ingreso (Young Serif). -->
+    <Style x:Key="MontoFila" TargetType="Label" BasedOn="{StaticResource MontoLista}">
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
         <Style.Triggers>
-            <DataTrigger TargetType="Border" Binding="{Binding EsIngreso, x:DataType=models:Transaccion}" Value="True">
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource IngresoSuave}, Dark={StaticResource IngresoSuaveDark}}" />
+            <DataTrigger TargetType="Label" Binding="{Binding EsIngreso, x:DataType=vm:FilaMovimiento}" Value="True">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
 
-    <!-- Monto con signo de una fila: rojo si es gasto, verde si es ingreso. -->
-    <Style x:Key="MontoMovimiento" TargetType="Label">
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="15" />
+    <!-- Insignia carmín "Deuda" de los abonos a deuda -->
+    <Style x:Key="InsigniaDeuda" TargetType="Border" BasedOn="{StaticResource Insignia}">
+        <Setter Property="Padding" Value="8,1" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}" />
+    </Style>
+
+    <Style x:Key="TextoInsigniaDeuda" TargetType="Label" BasedOn="{StaticResource LabelBase}">
+        <Setter Property="FontFamily" Value="FigtreeSemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+    </Style>
+
+    <!-- ===== Estado vacío: un hueco punteado por llenar, con una invitación a actuar ===== -->
+    <Style x:Key="EstadoVacioMovimientos" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeDashArray" Value="4,3" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="24,28" />
+    </Style>
+
+    <!-- Cuadro de papel con el ícono del estado vacío -->
+    <Style x:Key="MarcoIconoVacio" TargetType="Border" BasedOn="{StaticResource IconoFilaPapel}">
+        <Setter Property="WidthRequest" Value="64" />
+        <Setter Property="HeightRequest" Value="64" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <Style x:Key="IconoVacio" TargetType="Label" BasedOn="{StaticResource IconoGrande}">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- ===== Accesos rápidos de Inicio: papel con el texto en el color del tipo (silenciosos junto al billete).
+         El ícono va en ImageSource (FontImageSource) a la izquierda del texto. ===== -->
+    <Style x:Key="BotonAccesoIngreso" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource TarjetaBorde}, Dark={StaticResource TarjetaBordeDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="ContentLayout" Value="Left,8" />
+    </Style>
+
+    <Style x:Key="BotonAccesoGasto" TargetType="Button" BasedOn="{StaticResource BotonAccesoIngreso}">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
-        <Style.Triggers>
-            <DataTrigger TargetType="Label" Binding="{Binding EsIngreso, x:DataType=models:Transaccion}" Value="True">
-                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
 </ResourceDictionary>
