@@ -10,6 +10,7 @@ public partial class AppShell : Shell
         // Cada fase agrega aquí sus rutas usando las constantes de Helpers/Rutas.cs.
 
         // --- Fase 2: Movimientos ---
+        Routing.RegisterRoute(Helpers.Rutas.NuevoMovimiento, typeof(Views.NuevoMovimientoPage));
 
         // --- Fase 3: Apartados ---
 

@@ -33,8 +33,13 @@ public static class MauiProgram
         // ---------- Páginas y ViewModels (una instancia nueva cada vez) ----------
 
         // --- Fase 2: Movimientos ---
+        // (Nombres calificados con "ViewModels." para no tocar los using compartidos de este archivo.)
         builder.Services.AddTransient<MainPage>();
+        builder.Services.AddTransient<ViewModels.MainViewModel>();
         builder.Services.AddTransient<HistorialPage>();
+        builder.Services.AddTransient<ViewModels.HistorialViewModel>();
+        builder.Services.AddTransient<NuevoMovimientoPage>();
+        builder.Services.AddTransient<ViewModels.NuevoMovimientoViewModel>();
 
         // --- Fase 3: Apartados ---
         builder.Services.AddTransient<ApartadosPage>();

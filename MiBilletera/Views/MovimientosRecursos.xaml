@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Recursos compartidos por las pantallas de movimientos (Inicio e Historial).
+     Cada página lo incluye en sus Resources con <ResourceDictionary Source="MovimientosRecursos.xaml" />.
+
+     Los colores de ingreso/gasto se ponen con DataTrigger + AppThemeBinding y no con un convertidor:
+     AppThemeBinding se actualiza solo si el sistema cambia entre modo claro y oscuro con la página
+     abierta; un convertidor elegiría el color una sola vez, al convertir. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:models="clr-namespace:MiBilletera.Models"
+                    xmlns:conv="clr-namespace:MiBilletera.Converters">
+
+    <!-- Fecha corta en español: "02 dic 2026" -->
+    <conv:FechaCortaMovimientoConverter x:Key="FechaCorta" />
+
+    <!-- Círculo del ícono de una fila: rojo suave si es gasto, verde suave si es ingreso.
+         El valor base va en un Setter del Style y el DataTrigger lo reemplaza cuando aplica.
+         x:DataType en el Binding: el estilo se usa dentro de plantillas de Transaccion. -->
+    <Style x:Key="IconoMovimiento" TargetType="Border" BasedOn="{StaticResource IconoCirculo}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource GastoSuave}, Dark={StaticResource GastoSuaveDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding EsIngreso, x:DataType=models:Transaccion}" Value="True">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource IngresoSuave}, Dark={StaticResource IngresoSuaveDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Monto con signo de una fila: rojo si es gasto, verde si es ingreso. -->
+    <Style x:Key="MontoMovimiento" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label" Binding="{Binding EsIngreso, x:DataType=models:Transaccion}" Value="True">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

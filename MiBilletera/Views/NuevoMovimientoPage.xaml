@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Formulario de nuevo ingreso o gasto. El título cambia según el tipo elegido. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MiBilletera.ViewModels"
+             x:Class="MiBilletera.Views.NuevoMovimientoPage"
+             x:DataType="vm:NuevoMovimientoViewModel"
+             Title="{Binding Titulo}">
+
+    <ContentPage.Resources>
+        <!-- Botón de un control segmentado. Los colores del seleccionado se ponen con DataTrigger
+             (un Trigger gana sobre los Setter del Style, pero no sobre un valor puesto directo en el control). -->
+        <Style x:Key="BotonSegmentoMovimiento" TargetType="Button">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoSecundario}, Dark={StaticResource TextoSecundarioDark}}" />
+        </Style>
+
+        <!-- Símbolo "$" del monto: rojo para gasto y verde para ingreso.
+             Con AppThemeBinding el color sigue al modo claro/oscuro sin recargar la página. -->
+        <Style x:Key="SimboloMonedaMovimiento" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding EsIngreso, x:DataType=vm:NuevoMovimientoViewModel}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="760"
+                             HorizontalOptions="Fill"
+                             Padding="16,12,16,32"
+                             Spacing="18">
+
+            <!-- ===== Selector Ingreso / Gasto ===== -->
+            <Border Style="{StaticResource CampoFormulario}" Padding="4">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                    <Button Text="↑ Ingreso"
+                            Style="{StaticResource BotonSegmentoMovimiento}"
+                            Command="{Binding ElegirIngresoCommand}"
+                            SemanticProperties.Description="Tipo: ingreso">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding EsIngreso}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="1"
+                            Text="↓ Gasto"
+                            Style="{StaticResource BotonSegmentoMovimiento}"
+                            Command="{Binding ElegirGastoCommand}"
+                            SemanticProperties.Description="Tipo: gasto">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding EsGasto}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ===== Monto ===== -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Monto" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}" Padding="14,4">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <Label Text="$" Style="{StaticResource SimboloMonedaMovimiento}" />
+                        <!-- Se guarda como texto; el ViewModel lo interpreta con Dinero.TryParse al guardar -->
+                        <Entry x:Name="CampoMonto"
+                               Grid.Column="1"
+                               Text="{Binding MontoTexto}"
+                               Style="{StaticResource EntradaMonto}"
+                               BackgroundColor="Transparent"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}"
+                               PlaceholderColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}"
+                               SemanticProperties.Description="Monto" />
+                    </Grid>
+                </Border>
+                <Label Text="{Binding SaldoDisponibleTexto}"
+                       Style="{StaticResource TextoSecundario}"
+                       Margin="4,0,0,0"
+                       IsVisible="{Binding EsGasto}" />
+            </VerticalStackLayout>
+
+            <!-- ===== Categoría ===== -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Categoría" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label Text="{Binding IconoCategoria}"
+                               FontSize="20"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                Title="Elige una categoría"
+                                ItemsSource="{Binding CategoriasDisponibles}"
+                                SelectedItem="{Binding CategoriaSeleccionada}"
+                                SemanticProperties.Description="Categoría" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ===== Fecha ===== -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Fecha" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label Text="📅" FontSize="20" VerticalOptions="Center" />
+                        <!-- MaximumDate = hoy: no se permiten fechas futuras -->
+                        <DatePicker Grid.Column="1"
+                                    Date="{Binding Fecha}"
+                                    MaximumDate="{Binding FechaMaxima}"
+                                    Format="dd/MM/yyyy"
+                                    SemanticProperties.Description="Fecha del movimiento" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ===== Nota opcional ===== -->
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Nota (opcional)" Style="{StaticResource Etiqueta}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding ContadorNota}"
+                           Style="{StaticResource TextoSecundario}"
+                           FontSize="12"
+                           Margin="0,0,4,0" />
+                </Grid>
+                <Border Style="{StaticResource CampoFormulario}" Padding="8,4">
+                    <Editor Text="{Binding Nota}"
+                            Placeholder="Ej. Despensa de la semana"
+                            MaxLength="{x:Static vm:NuevoMovimientoViewModel.LargoMaximoNota}"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="80"
+                            SemanticProperties.Description="Nota opcional" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ===== Botones ===== -->
+            <!-- Mientras GuardarCommand se ejecuta, el botón se deshabilita solo (evita doble guardado). -->
+            <VerticalStackLayout Spacing="10" Margin="0,8,0,0">
+                <Button Text="Guardar ingreso"
+                        Style="{StaticResource BotonIngreso}"
+                        Command="{Binding GuardarCommand}"
+                        IsVisible="{Binding EsIngreso}" />
+                <Button Text="Guardar gasto"
+                        Style="{StaticResource BotonGasto}"
+                        Command="{Binding GuardarCommand}"
+                        IsVisible="{Binding EsGasto}" />
+                <Button Text="Cancelar"
+                        Style="{StaticResource BotonSecundario}"
+                        Command="{Binding CancelarCommand}" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

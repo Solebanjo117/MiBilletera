@@ -1,17 +1,249 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Dashboard. x:DataType activa los bindings compilados (más rápidos y verificados al compilar). -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MiBilletera.ViewModels"
+             xmlns:models="clr-namespace:MiBilletera.Models"
              x:Class="MiBilletera.Views.MainPage"
+             x:DataType="vm:MainViewModel"
              Title="Inicio">
 
-    <!-- Pantalla provisional: se reemplaza en la fase indicada. -->
-    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center" HorizontalOptions="Center">
-        <Label Text="🏠" FontSize="48" HorizontalOptions="Center" />
-        <Label Text="Inicio" Style="{StaticResource TituloPagina}" HorizontalOptions="Center" />
-        <Label Text="Disponible en la Fase 2: dashboard con saldo disponible y resumen del mes."
-               Style="{StaticResource TextoSecundario}"
-               HorizontalTextAlignment="Center"
-               MaximumWidthRequest="320" />
-    </VerticalStackLayout>
+    <!-- Recursos propios de las pantallas de movimientos (convertidor de fecha y estilos de fila).
+         Los convertidores globales están en App.xaml. -->
+    <ContentPage.Resources>
+        <ResourceDictionary Source="MovimientosRecursos.xaml" />
+    </ContentPage.Resources>
+
+    <!-- Jalar hacia abajo recarga los datos (en teléfono). Además se recarga en OnAppearing. -->
+    <RefreshView IsRefreshing="{Binding EstaRefrescando}"
+                 Command="{Binding RefrescarCommand}">
+        <ScrollView>
+            <!-- Con MaximumWidthRequest y HorizontalOptions="Fill", en escritorio el contenido se centra
+                 con un ancho máximo de 760; en teléfono ocupa todo el ancho. -->
+            <VerticalStackLayout MaximumWidthRequest="760"
+                                 HorizontalOptions="Fill"
+                                 Padding="16,12,16,32"
+                                 Spacing="20">
+
+                <!-- ===== Encabezado ===== -->
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="{Binding Saludo}"
+                           Style="{StaticResource TituloPagina}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+                    <Label Text="{Binding MesActual}"
+                           Style="{StaticResource TextoSecundario}"
+                           FontSize="15" />
+                </VerticalStackLayout>
+
+                <!-- ===== Tarjeta de saldo disponible ===== -->
+                <Border Style="{StaticResource TarjetaSaldo}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Saldo disponible"
+                               TextColor="White"
+                               Opacity="0.85"
+                               FontSize="14" />
+                        <Label Text="{Binding Resumen.SaldoDisponible, Converter={StaticResource Moneda}}"
+                               Style="{StaticResource MontoGrande}"
+                               TextColor="White"
+                               SemanticProperties.HeadingLevel="Level1" />
+                        <Label Text="{Binding TextoApartados}"
+                               TextColor="White"
+                               Opacity="0.85"
+                               FontSize="14" />
+
+                        <!-- Aviso cuando el saldo es negativo -->
+                        <Border Style="{StaticResource Insignia}"
+                                IsVisible="{Binding SaldoNegativo}"
+                                BackgroundColor="#33FFFFFF"
+                                Padding="12,6"
+                                Margin="0,10,0,0">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="⚠️ Tu saldo está en negativo"
+                                       TextColor="White"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="13" />
+                                <Label Text="{Binding TextoSaldoNegativo}"
+                                       TextColor="White"
+                                       Opacity="0.9"
+                                       FontSize="12" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ===== Resumen del mes ===== -->
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="12">
+
+                    <!-- Ingresos del mes -->
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Border Style="{StaticResource Insignia}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource IngresoSuave}, Dark={StaticResource IngresoSuaveDark}}">
+                                    <Label Text="↑"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                                </Border>
+                                <Label Grid.Column="1"
+                                       Text="Ingresos del mes"
+                                       Style="{StaticResource TextoSecundario}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                            <Label Text="{Binding Resumen.IngresosMes, Converter={StaticResource Moneda}}"
+                                   Style="{StaticResource MontoMediano}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Gastos del mes -->
+                    <Border Grid.Column="1" Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Border Style="{StaticResource Insignia}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource GastoSuave}, Dark={StaticResource GastoSuaveDark}}">
+                                    <Label Text="↓"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                                </Border>
+                                <Label Grid.Column="1"
+                                       Text="Gastos del mes"
+                                       Style="{StaticResource TextoSecundario}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                            <Label Text="{Binding Resumen.GastosMes, Converter={StaticResource Moneda}}"
+                                   Style="{StaticResource MontoMediano}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Deuda pendiente: toda la tarjeta es tocable y lleva a la pestaña Deudas -->
+                    <Border Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Style="{StaticResource Tarjeta}"
+                            SemanticProperties.Description="Deuda pendiente"
+                            SemanticProperties.Hint="Abre la sección de deudas">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding VerDeudasCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Style="{StaticResource IconoCirculo}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}">
+                                <Label Text="💳"
+                                       FontSize="20"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Deuda pendiente" Style="{StaticResource TextoSecundario}" />
+                                <Label Text="{Binding Resumen.DeudaPendiente, Converter={StaticResource Moneda}}"
+                                       Style="{StaticResource MontoMediano}"
+                                       TextColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+                                <Label Text="{Binding TextoDeudas}" Style="{StaticResource TextoSecundario}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2"
+                                   Text="Ver ›"
+                                   FontFamily="OpenSansSemibold"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ===== Accesos rápidos ===== -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button Text="+ Ingreso"
+                            Style="{StaticResource BotonIngreso}"
+                            Command="{Binding NuevoIngresoCommand}"
+                            SemanticProperties.Hint="Registrar un ingreso" />
+                    <Button Grid.Column="1"
+                            Text="− Gasto"
+                            Style="{StaticResource BotonGasto}"
+                            Command="{Binding NuevoGastoCommand}"
+                            SemanticProperties.Hint="Registrar un gasto" />
+                </Grid>
+
+                <!-- ===== Últimos movimientos ===== -->
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Últimos movimientos"
+                               Style="{StaticResource TituloSeccion}"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+                        <Button Grid.Column="1"
+                                Text="Ver todo"
+                                Style="{StaticResource BotonChico}"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                Command="{Binding VerTodoCommand}"
+                                IsVisible="{Binding HayMovimientos}" />
+                    </Grid>
+
+                    <!-- Son solo 5 elementos: BindableLayout dentro del ScrollView es más simple que un CollectionView anidado. -->
+                    <VerticalStackLayout Spacing="8"
+                                         BindableLayout.ItemsSource="{Binding UltimosMovimientos}">
+                        <BindableLayout.ItemTemplate>
+                            <!-- Cada DataTemplate necesita su propio x:DataType -->
+                            <DataTemplate x:DataType="models:Transaccion">
+                                <Border Style="{StaticResource Tarjeta}" Padding="12">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <!-- IconoMovimiento y MontoMovimiento (MovimientosRecursos.xaml) ponen verde o rojo
+                                             según EsIngreso y siguen al modo claro/oscuro. -->
+                                        <Border Style="{StaticResource IconoMovimiento}">
+                                            <Label Text="{Binding Icono}"
+                                                   FontSize="20"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Categoria}"
+                                                   FontFamily="OpenSansSemibold"
+                                                   LineBreakMode="TailTruncation" />
+                                            <!-- Se muestra la nota si hay; si no, la fecha -->
+                                            <Label Text="{Binding Nota}"
+                                                   Style="{StaticResource TextoSecundario}"
+                                                   IsVisible="{Binding TieneNota}"
+                                                   LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding Fecha, Converter={StaticResource FechaCorta}}"
+                                                   Style="{StaticResource TextoSecundario}"
+                                                   IsVisible="{Binding TieneNota, Converter={StaticResource BoolInverso}}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2"
+                                               Text="{Binding MontoConSigno}"
+                                               Style="{StaticResource MontoMovimiento}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Estado vacío -->
+                    <Border Style="{StaticResource Tarjeta}"
+                            Padding="24"
+                            IsVisible="{Binding MostrarVacio}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="👛" FontSize="40" HorizontalOptions="Center" />
+                            <Label Text="Aún no tienes movimientos"
+                                   Style="{StaticResource TituloSeccion}"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+                            <Label Text="Registra tu primer ingreso o gasto con los botones de arriba. Si ya tienes dinero, empieza con un ingreso de la categoría «Saldo inicial»."
+                                   Style="{StaticResource TextoSecundario}"
+                                   HorizontalTextAlignment="Center"
+                                   MaximumWidthRequest="420" />
+                            <Button Text="Registrar mi saldo inicial"
+                                    Style="{StaticResource BotonSecundario}"
+                                    HorizontalOptions="Center"
+                                    Margin="0,6,0,0"
+                                    Command="{Binding RegistrarSaldoInicialCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
 
 </ContentPage>
