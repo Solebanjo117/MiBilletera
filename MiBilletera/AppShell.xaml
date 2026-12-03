@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="MiBilletera.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:MiBilletera.Views"
+    Title="MiBilletera"
+    Shell.FlyoutBehavior="Disabled">
+
+    <!-- Las 4 secciones principales. Las páginas se crean con inyección de dependencias
+         (están registradas en MauiProgram.cs). Las rutas coinciden con Helpers/Rutas.cs. -->
+    <TabBar>
+        <ShellContent
+            Title="Inicio"
+            Icon="tab_inicio.png"
+            Route="inicio"
+            ContentTemplate="{DataTemplate views:MainPage}" />
+
+        <ShellContent
+            Title="Movimientos"
+            Icon="tab_movimientos.png"
+            Route="movimientos"
+            ContentTemplate="{DataTemplate views:HistorialPage}" />
+
+        <ShellContent
+            Title="Apartados"
+            Icon="tab_apartados.png"
+            Route="apartados"
+            ContentTemplate="{DataTemplate views:ApartadosPage}" />
+
+        <ShellContent
+            Title="Deudas"
+            Icon="tab_deudas.png"
+            Route="deudas"
+            ContentTemplate="{DataTemplate views:DeudasPage}" />
+    </TabBar>
+
+</Shell>

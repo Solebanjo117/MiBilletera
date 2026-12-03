@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:MiBilletera.Converters"
+             x:Class="MiBilletera.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Convertidores disponibles en todas las páginas -->
+            <conv:MonedaConverter x:Key="Moneda" />
+            <conv:BoolInversoConverter x:Key="BoolInverso" />
+            <conv:TextoNoVacioConverter x:Key="TextoNoVacio" />
+            <conv:TipoAColorConverter x:Key="TipoAColor" />
+            <conv:SignoAColorConverter x:Key="SignoAColor" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
