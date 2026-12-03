@@ -1,17 +1,233 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MiBilletera.ViewModels"
              x:Class="MiBilletera.Views.ApartadosPage"
+             x:DataType="vm:ApartadosViewModel"
              Title="Apartados">
 
-    <!-- Pantalla provisional: se reemplaza en la fase indicada. -->
-    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center" HorizontalOptions="Center">
-        <Label Text="✉️" FontSize="48" HorizontalOptions="Center" />
-        <Label Text="Apartados" Style="{StaticResource TituloPagina}" HorizontalOptions="Center" />
-        <Label Text="Disponible en la Fase 3: apartados con barra de progreso, abonos y retiros."
-               Style="{StaticResource TextoSecundario}"
-               HorizontalTextAlignment="Center"
-               MaximumWidthRequest="320" />
-    </VerticalStackLayout>
+    <ContentPage.Resources>
+        <!-- Estilos solo de esta página. Un Style explícito reemplaza al implícito,
+             por eso aquí se indican también los colores de fondo y texto. -->
+        <Style x:Key="ApBotonNuevo" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+        </Style>
+
+        <Style x:Key="ApBotonPrincipal" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+        </Style>
+
+        <Style x:Key="ApBotonAbonar" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+        </Style>
+
+        <Style x:Key="ApBotonRetirar" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="BorderWidth" Value="1.5" />
+            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+        </Style>
+
+        <!-- Botones cuadrados con ícono (Editar y Eliminar) -->
+        <Style x:Key="ApBotonIcono" TargetType="Button" BasedOn="{StaticResource BotonChico}">
+            <Setter Property="WidthRequest" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Fondo}, Dark={StaticResource FondoDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+        </Style>
+
+        <Style x:Key="ApBotonIconoPeligro" TargetType="Button" BasedOn="{StaticResource ApBotonIcono}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource GastoSuave}, Dark={StaticResource GastoSuaveDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+        </Style>
+
+        <Style x:Key="ApTituloSeccion" TargetType="Label" BasedOn="{StaticResource TituloSeccion}">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+        </Style>
+
+        <!-- Monto "Disponible para apartar": color normal, o rojo si es negativo.
+             Se usa AppThemeBinding + DataTrigger en lugar de un convertidor: un convertidor
+             devuelve un Color fijo que no cambia si el usuario pasa de modo claro a oscuro
+             con la página abierta; AppThemeBinding sí se actualiza solo. -->
+        <Style x:Key="ApMontoDisponible" TargetType="Label" BasedOn="{StaticResource MontoMediano}">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label"
+                             Binding="{Binding SaldoDisponibleNegativo, x:DataType=vm:ApartadosViewModel}"
+                             Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gasto}, Dark={StaticResource GastoDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- ===== Encabezado: totales y botón para crear ===== -->
+        <VerticalStackLayout Grid.Row="0"
+                             Padding="16,16,16,8"
+                             Spacing="16"
+                             MaximumWidthRequest="760">
+
+            <Border Style="{StaticResource Tarjeta}">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Disponible para apartar" Style="{StaticResource Etiqueta}" Margin="0" />
+                        <!-- ApMontoDisponible lo pinta de rojo si el saldo es negativo -->
+                        <Label Text="{Binding SaldoDisponible, Converter={StaticResource Moneda}}"
+                               Style="{StaticResource ApMontoDisponible}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="Total en apartados" Style="{StaticResource Etiqueta}" Margin="0" />
+                        <Label Text="{Binding TotalEnApartados, Converter={StaticResource Moneda}}"
+                               TextColor="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}"
+                               Style="{StaticResource MontoMediano}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HayApartados}">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Tus apartados" Style="{StaticResource ApTituloSeccion}" />
+                    <Label Text="{Binding ResumenLista}" Style="{StaticResource TextoSecundario}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="+ Nuevo apartado"
+                        Style="{StaticResource ApBotonNuevo}"
+                        VerticalOptions="Center"
+                        Command="{Binding NuevoApartadoCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- ===== Lista de apartados ===== -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Apartados}"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ApartadoItemViewModel">
+                    <!-- El Grid exterior da el margen; la tarjeta se limita a 760 y queda centrada en escritorio -->
+                    <Grid Padding="16,6">
+                        <Border Style="{StaticResource Tarjeta}" MaximumWidthRequest="760">
+                            <VerticalStackLayout Spacing="12">
+
+                                <!-- Ícono, nombre, "saldo de meta" y porcentaje -->
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <Border Style="{StaticResource IconoCirculo}"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource ApartadoSuave}, Dark={StaticResource ApartadoSuaveDark}}">
+                                        <Label Text="{Binding Icono}"
+                                               FontSize="20"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding Nombre}"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="16"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding SaldoDeMeta}" Style="{StaticResource TextoSecundario}" />
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="2"
+                                           Text="{Binding ProgresoTexto}"
+                                           FontFamily="OpenSansSemibold"
+                                           FontSize="18"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+                                </Grid>
+
+                                <ProgressBar Progress="{Binding Progreso}"
+                                             ProgressColor="{AppThemeBinding Light={StaticResource Apartado}, Dark={StaticResource ApartadoDark}}" />
+
+                                <!-- "Faltan $X" o la insignia de meta alcanzada -->
+                                <Grid>
+                                    <Label Text="{Binding FaltanteTexto}"
+                                           Style="{StaticResource TextoSecundario}"
+                                           IsVisible="{Binding MetaAlcanzada, Converter={StaticResource BoolInverso}}" />
+                                    <Border Style="{StaticResource Insignia}"
+                                            IsVisible="{Binding MetaAlcanzada}"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource IngresoSuave}, Dark={StaticResource IngresoSuaveDark}}">
+                                        <Label Text="🎉 Meta alcanzada"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="12"
+                                               TextColor="{AppThemeBinding Light={StaticResource Ingreso}, Dark={StaticResource IngresoDark}}" />
+                                    </Border>
+                                </Grid>
+
+                                <!-- Acciones visibles (SwipeView no funciona bien con mouse en Windows).
+                                     Los comandos están en el ViewModel de la página, por eso se buscan
+                                     con RelativeSource; CommandParameter envía el apartado de esta tarjeta. -->
+                                <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="8">
+                                    <Button Grid.Column="0"
+                                            Text="Abonar"
+                                            Style="{StaticResource ApBotonAbonar}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApartadosViewModel}}, Path=AbonarCommand, x:DataType=vm:ApartadosViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="1"
+                                            Text="Retirar"
+                                            Style="{StaticResource ApBotonRetirar}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApartadosViewModel}}, Path=RetirarCommand, x:DataType=vm:ApartadosViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="2"
+                                            Text="✏️"
+                                            Style="{StaticResource ApBotonIcono}"
+                                            ToolTipProperties.Text="Editar"
+                                            SemanticProperties.Description="Editar apartado"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApartadosViewModel}}, Path=EditarCommand, x:DataType=vm:ApartadosViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="3"
+                                            Text="🗑️"
+                                            Style="{StaticResource ApBotonIconoPeligro}"
+                                            ToolTipProperties.Text="Eliminar"
+                                            SemanticProperties.Description="Eliminar apartado"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApartadosViewModel}}, Path=EliminarCommand, x:DataType=vm:ApartadosViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <!-- Espacio al final para que la última tarjeta no quede pegada al borde.
+                 Se usa un ContentView vacío (sin estilo implícito); un BoxView heredaría el
+                 BackgroundColor del estilo implícito de Styles.xaml y se vería una franja. -->
+            <CollectionView.Footer>
+                <ContentView HeightRequest="16" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- ===== Estado vacío =====
+             Va encima de la lista (misma fila) en lugar de usar EmptyView, que en Windows
+             puede encimarse con el encabezado de la lista. -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding MostrarEstadoVacio}">
+            <VerticalStackLayout Padding="16,8,16,24" MaximumWidthRequest="760">
+                <Border Style="{StaticResource Tarjeta}" Padding="24">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="🐷" FontSize="52" HorizontalOptions="Center" />
+                        <Label Text="Aún no tienes apartados"
+                               Style="{StaticResource ApTituloSeccion}"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Un apartado es como un sobre: separas parte de tu saldo disponible para una meta y así no lo gastas sin darte cuenta. El dinero sigue siendo tuyo y puedes retirarlo cuando lo necesites."
+                               Style="{StaticResource TextoSecundario}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Ideas: Emergencias, Vacaciones, Renta."
+                               Style="{StaticResource TextoSecundario}"
+                               HorizontalTextAlignment="Center" />
+                        <Button Text="Crear mi primer apartado"
+                                Style="{StaticResource ApBotonPrincipal}"
+                                Margin="0,8,0,0"
+                                Command="{Binding NuevoApartadoCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 
 </ContentPage>

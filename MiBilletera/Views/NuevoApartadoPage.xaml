@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MiBilletera.ViewModels"
+             x:Class="MiBilletera.Views.NuevoApartadoPage"
+             x:DataType="vm:NuevoApartadoViewModel"
+             Title="{Binding Titulo}">
+
+    <ContentPage.Resources>
+        <!-- Un Style explícito reemplaza al implícito: aquí se completan colores y fondo. -->
+        <Style x:Key="ApFormBotonGuardar" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+        </Style>
+
+        <Style x:Key="ApFormEntradaMonto" TargetType="Entry" BasedOn="{StaticResource EntradaMonto}">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoPrincipal}, Dark={StaticResource TextoPrincipalDark}}" />
+            <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <!-- MaximumWidthRequest evita que el formulario se estire en escritorio -->
+        <VerticalStackLayout Padding="16,20,16,24" Spacing="20" MaximumWidthRequest="760">
+
+            <!-- Presentación -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Style="{StaticResource IconoCirculo}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ApartadoSuave}, Dark={StaticResource ApartadoSuaveDark}}">
+                    <Label Text="🎯" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Grid.Column="1"
+                       Text="Ponle nombre a tu meta y decide cuánto quieres juntar."
+                       Style="{StaticResource TextoSecundario}"
+                       VerticalOptions="Center" />
+            </Grid>
+
+            <!-- Nombre -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nombre" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Entry Text="{Binding Nombre}"
+                           Placeholder="Ej. Emergencias, Vacaciones, Renta"
+                           MaxLength="60"
+                           ReturnType="Next"
+                           ClearButtonVisibility="WhileEditing"
+                           Completed="AlCompletarNombre" />
+                </Border>
+                <Label Text="Hasta 60 caracteres. No puede repetirse con otro apartado."
+                       Style="{StaticResource TextoSecundario}"
+                       Margin="4,0,0,0" />
+            </VerticalStackLayout>
+
+            <!-- Meta -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Meta" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                        <!-- El gris sale del estilo TextoSecundario. No se usa la clave de color
+                             "TextoSecundario" en un AppThemeBinding: también existe un Style con ese
+                             nombre y StaticResource lo encuentra primero, así que el color no se aplicaría. -->
+                        <Label Text="$"
+                               Style="{StaticResource TextoSecundario}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="28"
+                               VerticalOptions="Center" />
+                        <Entry x:Name="EntradaMeta"
+                               Grid.Column="1"
+                               Text="{Binding MetaTexto}"
+                               Style="{StaticResource ApFormEntradaMonto}"
+                               ReturnType="Done"
+                               ReturnCommand="{Binding GuardarCommand}" />
+                    </Grid>
+                </Border>
+                <!-- Muestra cómo se entendió el monto escrito (por ejemplo "Meta: $5,000.00") -->
+                <Label Text="{Binding MetaVistaPrevia}"
+                       IsVisible="{Binding MetaVistaPrevia, Converter={StaticResource TextoNoVacio}}"
+                       Style="{StaticResource TextoSecundario}"
+                       Margin="4,0,0,0" />
+            </VerticalStackLayout>
+
+            <!-- Ayuda: crear empieza en $0; editar no cambia el saldo -->
+            <Border StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,12"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource ApartadoSuave}, Dark={StaticResource ApartadoSuaveDark}}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label Text="💡" FontSize="18" VerticalOptions="Start" />
+                    <Label Grid.Column="1"
+                           Text="{Binding TextoAyuda}"
+                           FontSize="13"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Acciones -->
+            <VerticalStackLayout Spacing="10">
+                <Button Text="{Binding TextoBotonGuardar}"
+                        Style="{StaticResource ApFormBotonGuardar}"
+                        Command="{Binding GuardarCommand}" />
+                <Button Text="Cancelar"
+                        Style="{StaticResource BotonSecundario}"
+                        Command="{Binding CancelarCommand}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

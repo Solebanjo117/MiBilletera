@@ -43,6 +43,9 @@ public static class MauiProgram
 
         // --- Fase 3: Apartados ---
         builder.Services.AddTransient<ApartadosPage>();
+        builder.Services.AddTransient<ViewModels.ApartadosViewModel>();
+        builder.Services.AddTransient<NuevoApartadoPage>();
+        builder.Services.AddTransient<ViewModels.NuevoApartadoViewModel>();
 
         // --- Fase 4: Deudas ---
         builder.Services.AddTransient<DeudasPage>();

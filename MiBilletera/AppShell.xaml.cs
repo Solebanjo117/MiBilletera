@@ -13,6 +13,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Helpers.Rutas.NuevoMovimiento, typeof(Views.NuevoMovimientoPage));
 
         // --- Fase 3: Apartados ---
+        Routing.RegisterRoute(Helpers.Rutas.NuevoApartado, typeof(Views.NuevoApartadoPage));
 
         // --- Fase 4: Deudas ---
     }
