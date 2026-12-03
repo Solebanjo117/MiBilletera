@@ -49,6 +49,11 @@ public static class MauiProgram
 
         // --- Fase 4: Deudas ---
         builder.Services.AddTransient<DeudasPage>();
+        builder.Services.AddTransient<ViewModels.DeudasViewModel>();
+        builder.Services.AddTransient<NuevaDeudaPage>();
+        builder.Services.AddTransient<ViewModels.NuevaDeudaViewModel>();
+        builder.Services.AddTransient<AbonoDeudaPage>();
+        builder.Services.AddTransient<ViewModels.AbonoDeudaViewModel>();
 
 #if DEBUG
         builder.Logging.AddDebug();

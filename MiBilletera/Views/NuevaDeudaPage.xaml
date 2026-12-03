@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MiBilletera.ViewModels"
+             x:Class="MiBilletera.Views.NuevaDeudaPage"
+             x:DataType="vm:NuevaDeudaViewModel"
+             Title="Nueva deuda">
+
+    <ContentPage.Resources>
+        <!-- Botón principal ámbar (color de las deudas) -->
+        <Style x:Key="BotonGuardarDeuda" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Deuda}, Dark={StaticResource DeudaDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+            <Setter Property="BorderWidth" Value="0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <!-- Ancho máximo 760 en escritorio; en teléfono ocupa todo el ancho -->
+        <VerticalStackLayout MaximumWidthRequest="760" Padding="16,16,16,24" Spacing="18">
+
+            <!-- Encabezado -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Style="{StaticResource IconoCirculo}"
+                        WidthRequest="52"
+                        HeightRequest="52"
+                        StrokeShape="RoundRectangle 26"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}">
+                    <Label Text="💳" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Registra una deuda" Style="{StaticResource TituloSeccion}" />
+                    <Label Text="Tarjetas, préstamos o pagos pendientes: lleva el control de lo que debes."
+                           Style="{StaticResource TextoSecundario}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Acreedor o concepto -->
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Acreedor o concepto" Style="{StaticResource Etiqueta}" />
+                    <!-- Contador de caracteres (máximo 80) -->
+                    <Label Grid.Column="1"
+                           Text="{Binding Acreedor.Length, StringFormat='{0}/80'}"
+                           Style="{StaticResource TextoSecundario}"
+                           FontSize="12"
+                           Margin="0,0,4,0" />
+                </Grid>
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Entry Text="{Binding Acreedor}"
+                           Placeholder="Ej. Tarjeta BBVA, Préstamo de Ana, Celular a plazos"
+                           MaxLength="80"
+                           ReturnType="Next" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Monto total -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Monto total" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                        <!-- El gris viene del Style TextoSecundario (la clave TextoSecundario es un Style,
+                             no un Color, cuando se busca desde una página); FontSize local gana al del Style -->
+                        <Label Text="$"
+                               Style="{StaticResource TextoSecundario}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="28"
+                               VerticalOptions="Center" />
+                        <Entry Grid.Column="1"
+                               Text="{Binding MontoTotal}"
+                               Style="{StaticResource EntradaMonto}" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Pagado hasta ahora (opcional) -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Pagado hasta ahora (opcional)" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                        <Label Text="$"
+                               Style="{StaticResource TextoSecundario}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                        <Entry Grid.Column="1"
+                               Text="{Binding PagadoHastaAhora}"
+                               Keyboard="Numeric"
+                               Placeholder="0.00" />
+                    </Grid>
+                </Border>
+                <Label Text="No se registrará como gasto. Úsalo si ya habías pagado una parte antes de registrarla aquí."
+                       Style="{StaticResource TextoSecundario}"
+                       Margin="4,0" />
+            </VerticalStackLayout>
+
+            <!-- Vista previa de lo que quedará pendiente -->
+            <Border StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,10"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource DeudaSuave}, Dark={StaticResource DeudaSuaveDark}}"
+                    IsVisible="{Binding VistaPrevia, Converter={StaticResource TextoNoVacio}}">
+                <Label Text="{Binding VistaPrevia}" FontFamily="OpenSansSemibold" LineBreakMode="WordWrap" />
+            </Border>
+
+            <!-- Fecha límite -->
+            <Border Style="{StaticResource Tarjeta}" Padding="16,12">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Tiene fecha límite" FontFamily="OpenSansSemibold" />
+                            <Label Text="Te mostraremos cuántos días faltan para pagarla."
+                                   Style="{StaticResource TextoSecundario}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding TieneFechaLimite}"
+                                VerticalOptions="Center" />
+                    </Grid>
+                    <Border Style="{StaticResource CampoFormulario}" IsVisible="{Binding TieneFechaLimite}">
+                        <DatePicker Date="{Binding FechaLimite}" Format="D" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Nota -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nota (opcional)" Style="{StaticResource Etiqueta}" />
+                <Border Style="{StaticResource CampoFormulario}">
+                    <Editor Text="{Binding Nota}"
+                            Placeholder="Ej. Pago mínimo el día 5, 12 meses sin intereses"
+                            MaxLength="250"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="80" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Acciones -->
+            <VerticalStackLayout Spacing="10" Margin="0,4,0,0">
+                <Button Text="Guardar deuda"
+                        Style="{StaticResource BotonGuardarDeuda}"
+                        Command="{Binding GuardarCommand}" />
+                <Button Text="Cancelar"
+                        Style="{StaticResource BotonSecundario}"
+                        Command="{Binding CancelarCommand}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

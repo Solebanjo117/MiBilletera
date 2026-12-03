@@ -16,5 +16,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Helpers.Rutas.NuevoApartado, typeof(Views.NuevoApartadoPage));
 
         // --- Fase 4: Deudas ---
+        Routing.RegisterRoute(Helpers.Rutas.NuevaDeuda, typeof(Views.NuevaDeudaPage));
+        Routing.RegisterRoute(Helpers.Rutas.AbonoDeuda, typeof(Views.AbonoDeudaPage));
     }
 }
