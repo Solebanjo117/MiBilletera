@@ -8,6 +8,25 @@ arquitectura **MVVM** (CommunityToolkit.Mvvm) y base de datos local **SQLite** (
 - **Apartados**: sobres o metas de ahorro con barra de progreso; abonar y retirar dinero.
 - **Deudas**: registrar deudas, abonarles (cada abono se registra como gasto) y ver pendientes y liquidadas.
 
+## Instalación rápida (Windows)
+
+1. Copia o clona el proyecto en una **ruta corta**, por ejemplo `C:\dev\MiBilletera`.
+2. Haz **doble clic en `instalar.cmd`**.
+
+El script instala lo que falte (SDK de .NET 10 y la carga de trabajo de .NET MAUI para Windows),
+compila la app y la abre. Lo que ya tengas instalado se salta, así que puedes volver a ejecutarlo
+cuando quieras abrir la app. Windows puede pedirte permiso de administrador para instalar .NET.
+
+También puedes ejecutarlo desde PowerShell:
+
+```powershell
+.\instalar.cmd
+```
+
+Para solo instalar y compilar, sin abrir la app: `.\instalar.cmd -NoAbrir`.
+
+Para **Android o iOS**, o para editar el código, usa Visual Studio 2026 (ver [Requisitos](#requisitos)).
+
 ## Fases del proyecto
 
 Cada fase es un commit en el historial de git:
